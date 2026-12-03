@@ -506,6 +506,58 @@
   .cm-empty { text-align: center; padding: 48px 20px; color: var(--text-2); font-size: 15px; }
   kbd { font-family: inherit; font-size: 11px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--surface); color: var(--text-2); }
 
+  /* Embedded in the Online-HQ */
+  html.embed .hq-link, html.embed .brand { display: none; }
+
+  /* Phone link */
+  .phone-btn { display: inline-flex; align-items: center; gap: 6px; }
+  .phone-btn .ico { width: 14px; height: 14px; }
+  .phone-btn.unset { color: var(--accent); border-color: var(--accent); }
+  .ph-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(17,19,24,0.45); display: none; align-items: flex-start; justify-content: center; overflow: auto; padding: 32px 14px; }
+  .ph-overlay.open { display: flex; }
+  .ph-panel { background: var(--surface); border-radius: var(--r-panel); width: 100%; max-width: 720px; padding: 20px 22px 24px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+  .ph-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .ph-top h2 { font-size: 20px; margin: 0; letter-spacing: -0.02em; }
+  .ph-intro { color: var(--text-2); font-size: 14px; margin: 0 0 16px; }
+  .ph-grid { display: grid; grid-template-columns: 150px 1fr; gap: 12px 14px; align-items: start; font-size: 14px; }
+  .ph-label { color: var(--text-3); padding-top: 7px; }
+  .ph-grid input[type=tel] { width: 100%; max-width: 260px; }
+  .ph-small { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+  .ph-route { padding-top: 7px; }
+  .ph-adv { margin-top: 6px; font-size: 13px; }
+  .ph-adv summary { cursor: pointer; color: var(--link); }
+  .ph-adv .segs { margin-top: 8px; }
+  .segs { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .seg { padding: 7px 12px; font-size: 14px; }
+  .seg.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ph-testrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .ph-test-qr { display: flex; align-items: center; gap: 14px; margin-top: 12px; font-size: 14px; color: var(--text-2); }
+  .ph-warn { margin-top: 10px; font-size: 13px; color: var(--warning); }
+  .ph-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .ph-guide-head h3 { margin: 0; font-size: 16px; }
+  .ph-steps { list-style: none; counter-reset: st; padding: 0; margin: 14px 0 0; display: grid; gap: 14px; }
+  .ph-steps li { counter-increment: st; display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: center; }
+  .ph-steps li strong::before { content: counter(st) ". "; color: var(--accent); }
+  .ph-steps p { margin: 4px 0 0; font-size: 14px; color: var(--text-2); line-height: 1.45; }
+  .ph-pic { background: var(--surface-2); border-radius: 8px; line-height: 0; }
+  .ph-pic svg { width: 100%; height: auto; }
+  .cm-dial-note { text-align: center; font-size: 13px; color: var(--text-3); margin: -6px 0 14px; }
+  .cm-qr { display: flex; align-items: center; gap: 18px; margin: 18px 0 14px; padding: 14px; border: 2px solid var(--accent); border-radius: var(--r-panel); }
+  .cm-qr .qr { flex: none; }
+  .cm-qr-num { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .cm-qr-how { font-size: 14px; color: var(--text-2); margin: 6px 0 8px; line-height: 1.4; }
+  .small-link { font-size: 13px; color: var(--link); }
+  .cm-setup { background: var(--warning-bg); border: 1px solid var(--warning-line); color: var(--warning); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 14px; }
+  .dp-panel { max-width: 340px; text-align: center; }
+  .dp-body .qr { display: block; margin: 0 auto 10px; }
+  @media (max-width: 640px) {
+    .ph-grid { grid-template-columns: 1fr; gap: 4px; }
+    .ph-label { padding-top: 10px; }
+    .ph-steps li { grid-template-columns: 1fr; }
+    .cm-qr { flex-direction: column; text-align: center; }
+    .phone-btn span { display: none; }
+  }
+
   @media (max-width: 860px) {
     .finder-form { grid-template-columns: 1fr 1fr; }
     .finder-form > button { grid-column: 1 / -1; }
@@ -615,6 +667,7 @@
     </nav>
     <div class="topbar-actions">
       <button class="small primary" onclick="openFinder()" id="finder-toggle" data-i18n="btn_find">Find businesses</button>
+      <button class="small phone-btn unset" id="phone-btn" onclick="openPhone()"></button>
       <a class="hq-link" href="https://westfalen-media.de/todo/" title="Morgenliste, alle Leads und Prüfberichte aus dem Nachtlauf">Akquise-HQ</a>
       <details class="menu" id="data-menu">
         <summary data-i18n="btn_data">Import / Export</summary>
@@ -781,6 +834,19 @@
     <button class="small" onclick="closeCallMode()" data-i18n="btn_close">Close</button>
   </div>
   <div class="cm-wrap"><div id="cm-body"></div></div>
+</div>
+
+<div id="phone-setup" class="ph-overlay" role="dialog" aria-modal="true" onclick="if (event.target === this) closePhone()">
+  <div class="ph-panel">
+    <div class="ph-top"><h2 id="ph-title"></h2><button class="small" onclick="closePhone()" data-i18n="btn_close">Close</button></div>
+    <div id="ph-body"></div>
+  </div>
+</div>
+<div id="dial-pop" class="ph-overlay" role="dialog" aria-modal="true" onclick="if (event.target === this) closeDialQR()">
+  <div class="ph-panel dp-panel">
+    <div class="ph-top"><span></span><button class="small" onclick="closeDialQR()" data-i18n="btn_close">Close</button></div>
+    <div class="dp-body"></div>
+  </div>
 </div>
 
 <script>
@@ -1040,6 +1106,8 @@ function applyLang() {
   renderStagingFilters();
   renderBackupBar();
   renderCacheInfo();
+  renderPhoneBtn();
+  if (document.getElementById('phone-setup').classList.contains('open')) renderPhoneSetup();
   document.getElementById('lang-en').classList.toggle('active', lang === 'en');
   document.getElementById('lang-de').classList.toggle('active', lang === 'de');
   applyCountryChrome();
@@ -1417,7 +1485,7 @@ function renderField(lead, field, type, placeholder, label) {
   const display = empty ? MISSING : val;
   let icon = '';
   if (!empty) {
-    if (type === 'phone') icon = `<a href="tel:${escapeHtml(val)}" title="${escapeHtml(t('lbl_phone'))}">${ICON.phone}</a>`;
+    if (type === 'phone') icon = `<a href="${escapeHtml(telUri(val))}" onclick="return dialClick(this.dataset.p)" data-p="${escapeHtml(val)}" title="${escapeHtml(t('lbl_phone'))}">${ICON.phone}</a>`;
     else if (type === 'email') icon = `<a href="mailto:${escapeHtml(val)}" title="${escapeHtml(t('lbl_email'))}">${ICON.mail}</a>`;
     else if (type === 'website') icon = `<a href="${escapeHtml(normalizeUrl(val))}" target="_blank" rel="noopener" title="${escapeHtml(t('lbl_website'))}">${ICON.open}</a>`;
   }
@@ -1546,13 +1614,17 @@ function renderCallMode() {
   const sc = statusConfig();
   const contact = mode === 'email'
     ? (!isMissing(l.email) ? `<a class="cm-contact" href="mailto:${escapeHtml(l.email)}">${ICON.mail}${escapeHtml(l.email)}</a>` : `<div class="cm-contact none">${t('cm_no_contact')}</div>`)
-    : (!isMissing(l.phone) ? `<a class="cm-contact" href="tel:${escapeHtml(l.phone)}">${ICON.phone}${escapeHtml(l.phone)}${phoneTag(l.phone)}</a>` : `<div class="cm-contact none">${t('cm_no_contact')}</div>`);
+    : (!isMissing(l.phone) ? cmDialHtml(l) : `<div class="cm-contact none">${t('cm_no_contact')}</div>`);
+  const c0 = phoneCfg();
+  const setupHint = mode !== 'email' && !c0.kind && !c0.number && dialRoute() !== 'direct'
+    ? `<div class="cm-setup">${pt('cm_setup')} <button class="link" onclick="openPhone()">${pt('cm_setup_btn')}</button></div>` : '';
   const site = isMissing(l.website) ? `<span class="inline-edit empty">${MISSING}</span>` : `<a href="${escapeHtml(normalizeUrl(l.website))}" target="_blank" rel="noopener">${escapeHtml(l.website)}</a>`;
   const siteOpts = [['unknown', MISSING], ['none', t('site_none')], ['bad', t('site_bad')], ['ok', t('site_ok')]]
     .map(([k, lbl]) => `<option value="${k}" ${l.site === k ? 'selected' : ''}>${lbl}</option>`).join('');
   const cb = callbackState(l.callback);
   body.innerHTML = `
     <div class="cm-card">
+      ${setupHint}
       <h2 class="cm-name">${escapeHtml(l.name)}</h2>
       <div class="cm-sub">${escapeHtml(l.address || '')}${cb === 'overdue' ? ` <span class="due-flag overdue">${t('overdue')}</span>` : cb === 'today' ? ` <span class="due-flag today">${t('today')}</span>` : ''}</div>
       ${contact}
@@ -1576,6 +1648,349 @@ function renderCallMode() {
       <div class="cm-hint">${t('cm_hint')}</div>
     </div>`;
 }
+
+/* ==================================================================
+   PHONE LINK: the tool runs on a tablet or computer, the call runs on
+   the caller's own mobile. The route is picked per device:
+   - the tool itself runs on a phone: tel: link dials directly
+   - iPad or Mac with an iPhone: tel: link, Apple's "Calls from iPhone"
+     hands the call to the iPhone
+   - everything else (Android tablet, Windows, iPad with an Android
+     phone): a QR code the phone scans, its dialer opens prefilled.
+   Settings live only in this browser (localStorage), never in exports.
+================================================================== */
+const PHONE_KEY = 'call-tracker-phone';
+function phoneCfg() {
+  try { return Object.assign({ kind: '', number: '', route: 'auto' }, JSON.parse(localStorage.getItem(PHONE_KEY) || '{}')); }
+  catch (e) { return { kind: '', number: '', route: 'auto' }; }
+}
+function savePhoneCfg(c) { localStorage.setItem(PHONE_KEY, JSON.stringify(c)); renderPhoneBtn(); if (cmOpen) renderCallMode(); }
+function devKind() {
+  const ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
+  if (/iPhone|iPod/.test(ua)) return 'iphone';
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch)) return 'ipad';
+  if (/Android/.test(ua)) return /Mobile/.test(ua) ? 'aphone' : 'atablet';
+  // Chrome on Android tablets asks for desktop pages and then claims to be Linux.
+  if (/Linux/.test(ua) && touch) return 'atablet';
+  if (/Macintosh/.test(ua)) return 'mac';
+  return 'pc';
+}
+function myPhoneKind() {
+  const c = phoneCfg();
+  if (c.kind) return c.kind;
+  const d = devKind();
+  return d === 'ipad' || d === 'mac' || d === 'iphone' ? 'iphone' : 'android';
+}
+// 'direct' (tool runs on the phone), 'tel' (hand-off link) or 'qr'.
+function dialRoute() {
+  const d = devKind();
+  if (d === 'iphone' || d === 'aphone') return 'direct';
+  const c = phoneCfg();
+  if (c.route === 'tel' || c.route === 'qr') return c.route;
+  return (d === 'ipad' || d === 'mac') && myPhoneKind() === 'iphone' ? 'tel' : 'qr';
+}
+function telUri(p) { return 'tel:' + String(p || '').replace(/[^\d+]/g, ''); }
+function pt(key) { return (PHONE_TXT[lang] || PHONE_TXT.en)[key]; }
+
+/* Minimal QR encoder: byte mode, error correction M, versions 1 to 6
+   (up to 106 bytes, a phone link needs about 20). Checked against a
+   reference decoder. */
+function qrMatrix(text) {
+  const bytes = Array.from(new TextEncoder().encode(text));
+  const EC = [0, 10, 16, 26, 18, 24, 16], BLK = [0, 1, 1, 1, 2, 2, 4];
+  const raw = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; } return r; };
+  let ver = 1;
+  while (ver <= 6 && Math.floor(raw(ver) / 8) - EC[ver] * BLK[ver] < bytes.length + 2) ver++;
+  if (ver > 6) return null;
+  const total = Math.floor(raw(ver) / 8), nb = BLK[ver], ecl = EC[ver], cap = total - ecl * nb;
+  const bits = [];
+  const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4); put(bytes.length, 8); bytes.forEach(b => put(b, 8));
+  put(0, Math.min(4, cap * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => a * 2 + b, 0));
+  for (let p = 0xEC; data.length < cap; p ^= 0xEC ^ 0x11) data.push(p);
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const div = new Array(ecl).fill(0); div[ecl - 1] = 1;
+  for (let i = 0, root = 1; i < ecl; i++) { for (let j = 0; j < ecl; j++) { div[j] = mul(div[j], root); if (j + 1 < ecl) div[j] ^= div[j + 1]; } root = mul(root, 2); }
+  const rem = blk => { const r = new Array(ecl).fill(0); blk.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); }); return r; };
+  const shortLen = Math.floor(total / nb), nShort = nb - total % nb, blocks = [];
+  for (let i = 0, k = 0; i < nb; i++) {
+    const dl = shortLen - ecl + (i < nShort ? 0 : 1), d = data.slice(k, k + dl); k += dl;
+    blocks.push({ d, e: rem(d) });
+  }
+  const cw = [];
+  for (let i = 0; i <= shortLen - ecl; i++) blocks.forEach(b => { if (i < b.d.length) cw.push(b.d[i]); });
+  for (let i = 0; i < ecl; i++) blocks.forEach(b => cw.push(b.e[i]));
+  const n = ver * 4 + 17;
+  const M = Array.from({ length: n }, () => new Array(n).fill(false));
+  const F = Array.from({ length: n }, () => new Array(n).fill(false));
+  const set = (x, y, v) => { M[y][x] = v; F[y][x] = true; };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+    const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+    if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4); } };
+  finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+  if (ver >= 2) { const c = n - 7; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(c + dx, c + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }
+  const format = mask => {
+    let r = mask; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = ((mask << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, g(i));
+    set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+    for (let i = 0; i < 8; i++) set(n - 1 - i, 8, g(i));
+    for (let i = 8; i < 15; i++) set(8, n - 15 + i, g(i));
+    set(8, n - 8, true);
+  };
+  format(0);
+  let bi = 0;
+  for (let right = n - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let v = 0; v < n; v++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = ((right + 1) & 2) === 0 ? n - 1 - v : v;
+      if (!F[y][x] && bi < cw.length * 8) { M[y][x] = ((cw[bi >>> 3] >>> (7 - (bi & 7))) & 1) === 1; bi++; }
+    }
+  }
+  const MASKS = [(x, y) => (x + y) % 2, (x, y) => y % 2, (x, y) => x % 3, (x, y) => (x + y) % 3,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2, (x, y) => x * y % 2 + x * y % 3,
+    (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+  const applyMask = m => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!F[y][x] && MASKS[m](x, y) === 0) M[y][x] = !M[y][x]; };
+  const penalty = () => {
+    let p = 0, dark = 0;
+    for (let a = 0; a < n; a++) for (const row of [true, false]) {
+      let run = 1;
+      for (let b = 1; b <= n; b++) {
+        if (b < n && (row ? M[a][b] === M[a][b - 1] : M[b][a] === M[b - 1][a])) run++;
+        else { if (run >= 5) p += run - 2; run = 1; }
+      }
+    }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      if (M[y][x]) dark++;
+      if (x < n - 1 && y < n - 1 && M[y][x] === M[y][x + 1] && M[y][x] === M[y + 1][x] && M[y][x] === M[y + 1][x + 1]) p += 3;
+    }
+    return p + Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10;
+  };
+  let best = 0, bestP = Infinity;
+  for (let m = 0; m < 8; m++) { applyMask(m); format(m); const p = penalty(); if (p < bestP) { bestP = p; best = m; } applyMask(m); }
+  applyMask(best); format(best);
+  return M;
+}
+function qrSvg(text, px) {
+  const M = qrMatrix(text);
+  if (!M) return '';
+  const n = M.length, q = 4, s = n + q * 2;
+  let d = '';
+  M.forEach((row, y) => row.forEach((v, x) => { if (v) d += `M${x + q} ${y + q}h1v1h-1z`; }));
+  return `<svg class="qr" viewBox="0 0 ${s} ${s}" width="${px}" height="${px}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#111318"/></svg>`;
+}
+
+/* Call button for the call mode card. */
+function cmDialHtml(l) {
+  const num = escapeHtml(l.phone), route = dialRoute(), href = escapeHtml(telUri(l.phone));
+  const big = `<a class="cm-contact" href="${href}">${ICON.phone}${num}${phoneTag(l.phone)}</a>`;
+  if (route === 'direct') return big;
+  if (route === 'tel') {
+    return `${big}<div class="cm-dial-note">${pt(myPhoneKind() === 'iphone' ? 'via_iphone' : 'via_link')} <button class="link" onclick="showDialQR('${escapeHtml(String(l.phone).replace(/'/g, ''))}')">${pt('show_qr')}</button></div>`;
+  }
+  return `<div class="cm-qr">
+      ${qrSvg(telUri(l.phone), 168)}
+      <div class="cm-qr-side">
+        <div class="cm-qr-num">${num}${phoneTag(l.phone)}</div>
+        <div class="cm-qr-how">${pt('qr_how')}</div>
+        <a class="link small-link" href="${href}">${pt('dial_here')}</a>
+      </div>
+    </div>`;
+}
+// Phone icons in the list: in QR mode a tap shows the code instead.
+function dialClick(p) {
+  if (dialRoute() !== 'qr') return true;
+  showDialQR(p);
+  return false;
+}
+function showDialQR(p) {
+  const box = document.getElementById('dial-pop');
+  box.querySelector('.dp-body').innerHTML = `${qrSvg(telUri(p), 220)}<div class="cm-qr-num">${escapeHtml(p)}</div><div class="cm-qr-how">${pt('qr_how')}</div>`;
+  box.classList.add('open');
+}
+function closeDialQR() { document.getElementById('dial-pop').classList.remove('open'); }
+
+function renderPhoneBtn() {
+  const b = document.getElementById('phone-btn');
+  if (!b) return;
+  const c = phoneCfg();
+  const set = c.kind || c.number;
+  b.innerHTML = ICON.phone + '<span>' + escapeHtml(set ? pt(myPhoneKind() === 'iphone' ? 'btn_iphone' : 'btn_android') : pt('btn_setup')) + '</span>';
+  b.classList.toggle('unset', !set);
+  b.title = set ? pt('btn_title_set') + (c.number ? ' ' + c.number : '') : pt('btn_title');
+}
+
+/* Setup dialog with an illustrated guide for both device pairs. */
+let phGuide = null;
+function openPhone() {
+  phGuide = null;
+  document.getElementById('phone-setup').classList.add('open');
+  renderPhoneSetup();
+}
+function closePhone() { document.getElementById('phone-setup').classList.remove('open'); }
+function phSet(field, value) {
+  const c = phoneCfg();
+  c[field] = field === 'number' ? value.replace(/[^\d+ \/()-]/g, '').trim() : value;
+  savePhoneCfg(c);
+  if (field !== 'number') renderPhoneSetup();
+}
+function phTest() {
+  const c = phoneCfg();
+  const out = document.getElementById('ph-test');
+  if (!c.number) { out.innerHTML = `<div class="ph-warn">${pt('test_need')}</div>`; return; }
+  if (dialRoute() === 'qr') out.innerHTML = `<div class="ph-test-qr">${qrSvg(telUri(c.number), 180)}<div>${pt('test_qr')}</div></div>`;
+  else { out.innerHTML = `<div class="ph-test-qr"><div>${pt('test_tel')}</div></div>`; location.href = telUri(c.number); }
+}
+function renderPhoneSetup() {
+  const c = phoneCfg(), d = devKind(), kind = myPhoneKind(), route = dialRoute();
+  const guide = phGuide || (route === 'tel' || (route === 'direct' && d === 'iphone') ? 'apple' : 'qr');
+  const devName = pt('dev_' + d);
+  const routeText = route === 'direct' ? pt('route_direct') : route === 'tel' ? pt(kind === 'iphone' ? 'route_tel_apple' : 'route_tel') : pt('route_qr');
+  const opt = (field, val, label) => `<button class="seg${(field === 'kind' ? kind : (c.route || 'auto')) === val ? ' on' : ''}" onclick="phSet('${field}','${val}')">${label}</button>`;
+  document.getElementById('ph-title').textContent = pt('title');
+  document.getElementById('ph-body').innerHTML = `
+    <p class="ph-intro">${pt('intro')}</p>
+    <div class="ph-grid">
+      <label class="ph-label">${pt('lbl_phone')}</label>
+      <div class="segs">${opt('kind', 'iphone', 'iPhone')}${opt('kind', 'android', pt('android'))}</div>
+      <label class="ph-label" for="ph-number">${pt('lbl_number')}</label>
+      <div><input id="ph-number" type="tel" inputmode="tel" autocomplete="tel" value="${escapeHtml(c.number)}" placeholder="0151 23456789" onchange="phSet('number', this.value)" />
+        <div class="ph-small">${pt('number_local')}</div></div>
+      <span class="ph-label">${pt('lbl_device')}</span>
+      <div><strong>${escapeHtml(devName)}</strong></div>
+      <span class="ph-label">${pt('lbl_route')}</span>
+      <div><div class="ph-route">${routeText}</div>
+        ${d === 'iphone' || d === 'aphone' ? '' : `<details class="ph-adv"><summary>${pt('route_change')}</summary><div class="segs">${opt('route', 'auto', pt('route_auto'))}${opt('route', 'tel', pt('route_opt_tel'))}${opt('route', 'qr', pt('route_opt_qr'))}</div><div class="ph-small">${pt('route_change_hint')}</div></details>`}</div>
+    </div>
+    <div class="ph-testrow"><button class="small" onclick="phTest()">${pt('test_btn')}</button><span class="ph-small">${pt('test_hint')}</span></div>
+    <div id="ph-test"></div>
+    <div class="ph-guide-head">
+      <h3>${pt('guide_title')}</h3>
+      <div class="segs"><button class="seg${guide === 'apple' ? ' on' : ''}" onclick="phGuide='apple';renderPhoneSetup()">iPad + iPhone</button><button class="seg${guide === 'qr' ? ' on' : ''}" onclick="phGuide='qr';renderPhoneSetup()">${pt('guide_android')}</button></div>
+    </div>
+    <ol class="ph-steps">${PHONE_GUIDE[guide].map((s, i) => `<li><div class="ph-pic">${s.pic()}</div><div><strong>${(lang === 'de' ? s.de : s.en)[0]}</strong><p>${(lang === 'de' ? s.de : s.en)[1]}</p></div></li>`).join('')}</ol>`;
+}
+
+/* Guide pictures: simple drawn devices, no photos, so they never go stale. */
+const L = (de, en) => lang === 'de' ? de : en;
+const PIC = {
+  phone(x, y, inner, w = 64, h = 120) { return `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="10" fill="#111318"/><rect x="4" y="8" width="${w - 8}" height="${h - 16}" rx="5" fill="#fff"/>${inner}</g>`; },
+  tablet(x, y, inner, w = 150, h = 104) { return `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="9" fill="#111318"/><rect x="6" y="6" width="${w - 12}" height="${h - 12}" rx="4" fill="#fff"/>${inner}</g>`; },
+  row(x, y, w, label, on, hi) { return `<g transform="translate(${x} ${y})">${hi ? `<rect x="-2" y="-2" width="${w + 4}" height="18" rx="3" fill="#e8edff"/>` : ''}<text x="2" y="10" font-size="7" fill="#111318">${label}</text>${on == null ? `<path d="M${w - 6} 4l3 3-3 3" stroke="#7d8291" fill="none"/>` : `<rect x="${w - 17}" y="2" width="15" height="9" rx="4.5" fill="${on ? '#16a34a' : '#cfd3dc'}"/><circle cx="${on ? w - 6.5 : w - 12.5}" cy="6.5" r="3.5" fill="#fff"/>`}</g>`; },
+  arrow(x1, y1, x2, y2) { return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#2a4bff" stroke-width="2" stroke-dasharray="4 3" fill="none" marker-end="url(#pa)"/>`; },
+  wrap(inner) { return `<svg viewBox="0 0 240 140" width="240" height="140" role="img" aria-hidden="true"><defs><marker id="pa" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2a4bff"/></marker></defs>${inner}</svg>`; },
+  qr(x, y, s) { let d = ''; const m = qrMatrix('Westfalen Media'); m.forEach((r, j) => r.forEach((v, i) => { if (v) d += `M${i} ${j}h1v1h-1z`; })); return `<g transform="translate(${x} ${y}) scale(${s / m.length})"><path d="${d}" fill="#111318"/></g>`; },
+  btns(x, y) { return `<rect x="${x}" y="${y}" width="36" height="14" rx="3" fill="#fdf2dc"/><rect x="${x + 40}" y="${y}" width="36" height="14" rx="3" fill="#16a34a"/><rect x="${x + 80}" y="${y}" width="36" height="14" rx="3" fill="#fde8e8"/>`; },
+};
+const PHONE_GUIDE = {
+  apple: [
+    { pic: () => PIC.wrap(PIC.phone(72, 8, `<text x="8" y="22" font-size="7" font-weight="700" fill="#111318">${L('Anrufe auf','Calls on')}</text><text x="8" y="31" font-size="7" font-weight="700" fill="#111318">${L('anderen Geräten','Other Devices')}</text>${PIC.row(6, 44, 82, L('Erlauben','Allow'), true, true)}${PIC.row(6, 66, 82, 'iPad', true, false)}`, 96, 124)),
+      de: ['Am iPhone erlauben', 'Einstellungen öffnen, dann <b>Telefon</b> (bei neuem iOS: Apps, dann Telefon), dann <b>Anrufe auf anderen Geräten</b>. Einschalten und das iPad anhaken.'],
+      en: ['Allow it on the iPhone', 'Open Settings, then <b>Phone</b> (newer iOS: Apps, then Phone), then <b>Calls on Other Devices</b>. Turn it on and tick the iPad.'] },
+    { pic: () => PIC.wrap(PIC.tablet(45, 18, `<text x="14" y="24" font-size="8" font-weight="700" fill="#111318">FaceTime</text>${PIC.row(12, 36, 124, L('Anrufe vom iPhone','Calls from iPhone'), true, true)}${PIC.row(12, 58, 124, 'FaceTime', true, false)}`)),
+      de: ['Am iPad einschalten', 'Einstellungen, dann <b>FaceTime</b> (bei neuem iPadOS: Apps, dann FaceTime), dann <b>Anrufe vom iPhone</b> einschalten. iPad und iPhone brauchen denselben Apple Account, dasselbe WLAN und Bluetooth an.'],
+      en: ['Turn it on on the iPad', 'Settings, then <b>FaceTime</b> (newer iPadOS: Apps, then FaceTime), then <b>Calls from iPhone</b>. Both need the same Apple Account, the same Wi-Fi and Bluetooth on.'] },
+    { pic: () => PIC.wrap(PIC.tablet(8, 18, `<rect x="16" y="30" width="118" height="22" rx="4" fill="#2a4bff"/><text x="75" y="44" font-size="9" fill="#fff" text-anchor="middle" font-weight="600">${L('Anrufen','Call')}</text>${PIC.btns(18, 64)}`) + PIC.arrow(162, 70, 180, 70) + PIC.phone(182, 16, `<circle cx="32" cy="50" r="12" fill="#16a34a"/><path d="M27 47c2 5 5 8 10 10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`, 50, 100)),
+      de: ['Anrufen tippen', 'Im Anruf-Modus auf die blaue Nummer tippen und am iPad "Anrufen" bestätigen. Das Gespräch läuft über das iPhone, sprechen kannst du am iPad oder am iPhone.'],
+      en: ['Tap to call', 'In call mode tap the blue number and confirm "Call" on the iPad. The call runs through the iPhone, talk on either device.'] },
+    { pic: () => PIC.wrap(PIC.tablet(45, 18, `<rect x="14" y="14" width="80" height="7" rx="2" fill="#cfd3dc"/><rect x="14" y="28" width="122" height="22" rx="3" fill="#f6f7f9" stroke="#cfd3dc"/>${PIC.btns(16, 62)}`)),
+      de: ['Ergebnis antippen', 'Nach dem Gespräch Notiz schreiben und Ergebnis antippen: nicht erreicht, interessiert oder kein Interesse. Der nächste Lead kommt von selbst.'],
+      en: ['Tap the outcome', 'After the call write a note and tap the outcome. The next lead comes up by itself.'] },
+  ],
+  qr: [
+    { pic: () => PIC.wrap(PIC.phone(72, 8, `<text x="8" y="22" font-size="8" font-weight="700" fill="#111318">${L('Kamera','Camera')}</text>${PIC.row(6, 40, 82, L('QR-Codes scannen','Scan QR codes'), true, true)}`, 96, 124)),
+      de: ['Am Handy QR-Scan prüfen', 'Kamera-App öffnen, in den Einstellungen der Kamera muss <b>QR-Codes scannen</b> an sein (bei Xiaomi ist es das meist schon). Alternativ: Kontrollzentrum herunterwischen und <b>Scanner</b> antippen.'],
+      en: ['Check QR scanning on the phone', 'Open the camera app, in its settings <b>Scan QR codes</b> must be on (on Xiaomi it usually is). Or swipe down the control centre and tap <b>Scanner</b>.'] },
+    { pic: () => PIC.wrap(PIC.tablet(8, 18, `${PIC.qr(18, 18, 56)}<rect x="84" y="26" width="50" height="8" rx="2" fill="#111318"/><rect x="84" y="40" width="40" height="5" rx="2" fill="#cfd3dc"/>`) + PIC.arrow(176, 64, 150, 58) + PIC.phone(178, 20, `<rect x="6" y="14" width="38" height="34" rx="3" fill="#e8edff" stroke="#2a4bff" stroke-dasharray="3 2"/>`, 50, 100)),
+      de: ['Code abfotografieren', 'Im Anruf-Modus zeigt das Tablet zu jedem Lead einen QR-Code. Handykamera draufhalten, es muss kein Foto gemacht werden.'],
+      en: ['Point the camera at the code', 'In call mode the tablet shows a QR code for each lead. Hold the phone camera over it, no photo needed.'] },
+    { pic: () => PIC.wrap(PIC.phone(88, 10, `<text x="28" y="34" font-size="8" fill="#111318" text-anchor="middle">0521 123456</text><circle cx="28" cy="72" r="12" fill="#16a34a"/><path d="M23 69c2 5 5 8 10 10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`)),
+      de: ['Hinweis antippen, dann wählen', 'Auf den eingeblendeten Hinweis tippen. Die Telefon-App öffnet sich mit der Nummer, dann auf den grünen Hörer tippen.'],
+      en: ['Tap the hint, then call', 'Tap the hint that pops up. The phone app opens with the number filled in, tap the green handset.'] },
+    { pic: () => PIC.wrap(PIC.tablet(45, 18, `<rect x="14" y="14" width="80" height="7" rx="2" fill="#cfd3dc"/><rect x="14" y="28" width="122" height="22" rx="3" fill="#f6f7f9" stroke="#cfd3dc"/>${PIC.btns(16, 62)}`)),
+      de: ['Ergebnis am Tablet antippen', 'Während oder nach dem Gespräch Notiz ins Feld schreiben und das Ergebnis antippen. Der nächste Lead mit neuem Code erscheint.'],
+      en: ['Tap the outcome on the tablet', 'During or after the call write a note and tap the outcome. The next lead with a new code appears.'] },
+  ],
+};
+const PHONE_TXT = {
+  de: {
+    btn_setup: 'Telefon einrichten', btn_iphone: 'iPhone', btn_android: 'Handy',
+    btn_title: 'Handy verbinden, um aus dem Tool heraus anzurufen', btn_title_set: 'Telefon verbunden.',
+    title: 'Telefon verbinden', intro: 'Das Tool läuft auf dem Tablet oder Rechner, telefoniert wird mit deinem eigenen Handy. Die Angaben bleiben nur auf diesem Gerät gespeichert.',
+    lbl_phone: 'Dein Handy', android: 'Android (z. B. Xiaomi, Samsung)', lbl_number: 'Deine Handynummer',
+    number_local: 'Bleibt nur in diesem Browser, wird nirgends hochgeladen und nicht exportiert. Dient zum Testen.',
+    lbl_device: 'Dieses Gerät', lbl_route: 'So wird gewählt',
+    dev_iphone: 'iPhone', dev_aphone: 'Android-Handy', dev_ipad: 'iPad', dev_atablet: 'Android-Tablet', dev_mac: 'Mac', dev_pc: 'Computer',
+    route_direct: 'Direkt: Nummer antippen, dieses Gerät ruft selbst an.',
+    route_tel_apple: 'Nummer antippen, der Anruf läuft über dein iPhone ("Anrufe vom iPhone").',
+    route_tel: 'Nummer antippen, das gekoppelte Handy übernimmt den Anruf.',
+    route_qr: 'QR-Code: Das Tool zeigt zu jedem Lead einen Code, dein Handy scannt ihn und wählt.',
+    route_change: 'Anderen Weg wählen', route_auto: 'Automatisch', route_opt_tel: 'Nummer antippen', route_opt_qr: 'QR-Code',
+    route_change_hint: '"Nummer antippen" nur, wenn das Gerät mit dem Handy gekoppelt ist, z. B. Samsung-Tablet mit Samsung-Handy oder Windows mit Smartphone-Link.',
+    test_btn: 'Jetzt testen', test_hint: 'Wählt deine eigene Nummer vor, ohne anzurufen.',
+    test_need: 'Bitte zuerst deine Handynummer eintragen.',
+    test_qr: 'Mit dem Handy scannen. Öffnet sich die Telefon-App mit deiner Nummer, klappt alles. Nicht auf Anrufen tippen.',
+    test_tel: 'Fragt das Gerät jetzt, ob über das iPhone angerufen werden soll, klappt alles. Einfach abbrechen.',
+    guide_title: 'Einrichtung in 4 Schritten', guide_android: 'Android-Tablet + Handy',
+    via_iphone: 'Der Anruf läuft über dein iPhone.', via_link: 'Der Anruf läuft über dein gekoppeltes Handy.', show_qr: 'QR-Code zeigen',
+    qr_how: 'Mit der Handykamera scannen, Hinweis antippen, dann auf den grünen Hörer.', dial_here: 'Doch auf diesem Gerät wählen',
+    cm_setup: 'Telefon noch nicht eingerichtet.', cm_setup_btn: 'Jetzt einrichten',
+  },
+  en: {
+    btn_setup: 'Set up phone', btn_iphone: 'iPhone', btn_android: 'Phone',
+    btn_title: 'Connect your mobile to call from the tool', btn_title_set: 'Phone connected.',
+    title: 'Connect your phone', intro: 'The tool runs on a tablet or computer, calls go through your own mobile. Settings stay on this device only.',
+    lbl_phone: 'Your phone', android: 'Android (e.g. Xiaomi, Samsung)', lbl_number: 'Your mobile number',
+    number_local: 'Stays in this browser only, never uploaded or exported. Used for the test.',
+    lbl_device: 'This device', lbl_route: 'How calls are placed',
+    dev_iphone: 'iPhone', dev_aphone: 'Android phone', dev_ipad: 'iPad', dev_atablet: 'Android tablet', dev_mac: 'Mac', dev_pc: 'Computer',
+    route_direct: 'Direct: tap the number, this device calls.',
+    route_tel_apple: 'Tap the number, the call runs through your iPhone ("Calls from iPhone").',
+    route_tel: 'Tap the number, the paired phone takes the call.',
+    route_qr: 'QR code: the tool shows a code per lead, your phone scans it and dials.',
+    route_change: 'Pick another way', route_auto: 'Automatic', route_opt_tel: 'Tap number', route_opt_qr: 'QR code',
+    route_change_hint: '"Tap number" only if this device is paired with the phone, e.g. Samsung tablet with Samsung phone or Windows with Phone Link.',
+    test_btn: 'Test now', test_hint: 'Prefills your own number without calling.',
+    test_need: 'Enter your mobile number first.',
+    test_qr: 'Scan with your phone. If the phone app opens with your number, it works. Do not tap call.',
+    test_tel: 'If the device now offers to call via the iPhone, it works. Just cancel.',
+    guide_title: 'Setup in 4 steps', guide_android: 'Android tablet + phone',
+    via_iphone: 'The call runs through your iPhone.', via_link: 'The call runs through your paired phone.', show_qr: 'Show QR code',
+    qr_how: 'Scan with the phone camera, tap the hint, then the green handset.', dial_here: 'Dial on this device instead',
+    cm_setup: 'Phone not set up yet.', cm_setup_btn: 'Set up now',
+  },
+};
+
+/* ==================================================================
+   ONLINE-HQ: the HQ at /todo/ embeds this tool (?embed=1, same origin,
+   same localStorage) and hands leads over with hqAddLead().
+================================================================== */
+const EMBED = new URLSearchParams(location.search).has('embed');
+if (EMBED) document.documentElement.classList.add('embed');
+function normPhone(p) { return String(p || '').replace(/[^\d]/g, '').replace(/^0049/, '0').replace(/^49/, '0'); }
+window.hqAddLead = function (o) {
+  if (!o || !o.name) return 'invalid';
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(CALL_KEY) || '[]'); } catch (e) { list = []; }
+  const ph = normPhone(o.phone), nm = String(o.name).trim().toLowerCase();
+  const dup = list.find(l => (ph && normPhone(l.phone) === ph) || (String(l.name || '').trim().toLowerCase() === nm && (l.address || '') === (o.address || '')));
+  if (dup) return 'dup';
+  list.push({ id: newId(), name: String(o.name).trim(), phone: o.phone || '', website: o.website || '', email: o.email || '',
+    address: o.address || '', site: o.site || 'unknown', status: 'pending', note: o.note || '', callback: '', touched: '', emailGuess: false });
+  localStorage.setItem(CALL_KEY, JSON.stringify(list));
+  if (mode === 'call') loadLeads();
+  return 'added';
+};
+// Another tab or the HQ changed the lists: show the new state here too.
+window.addEventListener('storage', e => {
+  if (e.key === storageKey()) loadLeads();
+  else if (e.key === PHONE_KEY) { renderPhoneBtn(); if (cmOpen) renderCallMode(); }
+});
 
 /* ==================================================================
    BACKUP: export reminder, plus an automatic backup file where the
@@ -1679,11 +2094,14 @@ document.addEventListener('keydown', e => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
   if (e.key === 'Escape') {
     if (typing) { e.target.blur(); return; }
-    if (cmOpen) closeCallMode();
+    if (document.getElementById('dial-pop').classList.contains('open')) closeDialQR();
+    else if (document.getElementById('phone-setup').classList.contains('open')) closePhone();
+    else if (cmOpen) closeCallMode();
     else if (document.getElementById('finder').style.display !== 'none') toggleFinder();
     return;
   }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (document.querySelector('.ph-overlay.open')) return;
   if (cmOpen) {
     const map = { '1': 'no_answer', '2': 'interested', '3': 'not_int', '4': 'closed' };
     if (map[e.key]) { e.preventDefault(); cmStatus(map[e.key]); }
