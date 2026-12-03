@@ -1979,9 +1979,14 @@ window.hqAddLead = function (o) {
   try { list = JSON.parse(localStorage.getItem(CALL_KEY) || '[]'); } catch (e) { list = []; }
   const ph = normPhone(o.phone), nm = String(o.name).trim().toLowerCase();
   const dup = list.find(l => (ph && normPhone(l.phone) === ph) || (String(l.name || '').trim().toLowerCase() === nm && (l.address || '') === (o.address || '')));
-  if (dup) return 'dup';
+  if (dup) {
+    // Lead kam schon ueber die Suche hier rein: HQ-Kennung nachtragen, damit Ergebnisse an den Mac gehen
+    if (o.hq && !dup.hq) { dup.hq = String(o.hq); localStorage.setItem(CALL_KEY, JSON.stringify(list)); if (mode === 'call') loadLeads(); }
+    return 'dup';
+  }
   list.push({ id: newId(), name: String(o.name).trim(), phone: o.phone || '', website: o.website || '', email: o.email || '',
-    address: o.address || '', site: o.site || 'unknown', status: 'pending', note: o.note || '', callback: '', touched: '', emailGuess: false });
+    address: o.address || '', site: o.site || 'unknown', status: 'pending', note: o.note || '', callback: '', touched: '', emailGuess: false,
+    ...(o.hq ? { hq: String(o.hq) } : {}) });
   localStorage.setItem(CALL_KEY, JSON.stringify(list));
   if (mode === 'call') loadLeads();
   return 'added';
