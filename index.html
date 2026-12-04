@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<base href="/todo/">
+<script>
+// westfalen-media.de/leads: die HQ-Seite selbst (Teameinstieg). Alte eingebettete Aufrufe des
+// Lead-Tools (?embed=1) gehen weiter direkt zum Tool.
+if (/[?&]embed\b/.test(location.search)) location.replace('/todo/leads/' + location.search);
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>Akquise-HQ | Westfalen Media</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon points='8,26 30,26 50.5,94 28.5,94' fill='%232a4bff'/%3E%3Cpolygon points='28.5,94 50.5,94 71,26 49,26' fill='%232a4bff'/%3E%3Cpolygon points='49,26 71,26 91.5,94 69.5,94' fill='%23111318'/%3E%3Cpolygon points='69.5,94 91.5,94 112,26 90,26' fill='%23111318'/%3E%3C/svg%3E">
+<style>
+  :root { --ink: #111318; --blue: #2a4bff; --grey: #f4f5f7; --line: #e3e5ea; --dim: #5b616e; --red: #c4213b; --amber: #9a5b00; --green: #19784a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; background: var(--grey); color: var(--ink); font-size: 14px; line-height: 1.45; }
+  body.noscroll { overflow: hidden; }
+  a { color: var(--blue); }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { background: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 6px 11px; cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: var(--ink); }
+  button:disabled { opacity: .5; cursor: default; border-color: var(--line); }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button:focus-visible, a:focus-visible, th:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  input[type=text], input[type=email], input[type=password], input[type=search], select { background: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid rgba(42,75,255,.25); border-color: var(--blue); }
+
+  /* Lock screen */
+  #lock { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px 16px; }
+  #lock form { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 26px; width: 100%; max-width: 360px; }
+  #lock svg { width: 44px; height: 44px; display: block; margin-bottom: 14px; }
+  #lock h1 { font-size: 18px; font-weight: 650; }
+  #lock p { color: var(--dim); font-size: 13px; margin: 4px 0 16px; }
+  #lock input[type=password] { font-size: 16px; }
+  #lock label.rem { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--dim); margin: 12px 0 16px; min-height: 32px; cursor: pointer; }
+  #lock label.rem input { width: 18px; height: 18px; }
+  #lock .err { color: var(--red); font-size: 13px; min-height: 18px; margin-top: 8px; }
+  #lock button { width: 100%; padding: 9px; }
+  /* Team-Ansicht (Bianca) */
+  .tm-wrap { max-width: 860px; }
+  .tm-wrap h2 { font-size: 17px; margin: 6px 0 10px; }
+  .tm-wrap h3 { font-size: 14.5px; margin: 18px 0 6px; }
+  .tm-wrap p, .tm-wrap li { font-size: 13.5px; }
+  .tm-wrap ol, .tm-wrap ul { padding-left: 20px; display: grid; gap: 5px; }
+  .tm-box { background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; margin-bottom: 10px; }
+  .tm-box.warn { border-color: #f0c28a; background: #fffaf2; }
+  .tm-hours td, .tm-hours th { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+  .tm-hours .ok { color: var(--green); font-weight: 650; } .tm-hours .no { color: var(--red); font-weight: 650; }
+  .tm-res td, .tm-res th { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tm-res .st { color: var(--dim); font-size: 12px; white-space: nowrap; }
+
+  /* App */
+  #app { display: none; }
+  .top { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; padding-top: env(safe-area-inset-top); }
+  .top .bar { max-width: 1060px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+  .top svg { width: 26px; height: 26px; flex: none; }
+  .top .ttl { font-weight: 650; white-space: nowrap; }
+  .top .stand { color: var(--dim); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .top .sp { flex: 1; }
+  .tabs { max-width: 1060px; margin: 0 auto; padding: 0 16px; display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 0 9px; background: none; color: var(--dim); white-space: nowrap; flex: none; }
+  .tabs button.on { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+  .tabs .n { color: var(--dim); font-weight: 400; margin-left: 3px; }
+  main { max-width: 1060px; margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .summary { color: var(--dim); font-size: 13px; margin-bottom: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; margin-bottom: 14px; }
+  .stats div { background: #fff; padding: 11px 13px; min-width: 0; }
+  .stats b { display: block; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .stats span { color: var(--dim); font-size: 12.5px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filters input { flex: 2 1 220px; width: auto; min-width: 0; }
+  .filters select { flex: 1 1 150px; width: auto; min-width: 0; }
+  .filters button { flex: none; }
+  .resbar { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; margin: -2px 0 10px; color: var(--dim); font-size: 12.5px; }
+  .resbar .sp { flex: 1; }
+  .resbar button { font-size: 13px; padding: 4px 10px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 13px 15px; margin-bottom: 9px; overflow-wrap: anywhere; }
+  .card .hd { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .card .hd > div { min-width: 0; }
+  .card .nm { font-weight: 650; font-size: 15px; }
+  .card .mt { color: var(--dim); font-size: 12.5px; }
+  .tag { font-size: 11.5px; border: 1px solid var(--line); border-radius: 5px; padding: 1px 7px; white-space: nowrap; color: var(--dim); flex: none; }
+  .tag.none { color: var(--blue); border-color: rgba(42,75,255,.35); }
+  .tag.kaputt { color: var(--red); border-color: rgba(196,33,59,.35); }
+  .tag.grob { color: var(--amber); border-color: rgba(154,91,0,.35); }
+  .contact { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 7px; font-size: 13.5px; }
+  .contact a { text-decoration: none; }
+  .contact .k { color: var(--dim); font-size: 12px; margin-right: 4px; }
+  .opener { margin-top: 8px; border-left: 2px solid var(--blue); padding-left: 10px; }
+  .finds { margin-top: 7px; font-size: 13px; }
+  .finds div { margin-top: 3px; }
+  .finds small { display: block; color: var(--dim); font-size: 12px; overflow-wrap: anywhere; }
+  .finds .more { display: none; }
+  .finds.open .more { display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .row button, .row a.btn { font-size: 13px; padding: 5px 10px; }
+  a.btn { border: 1px solid var(--line); border-radius: 7px; text-decoration: none; color: var(--ink); background: #fff; display: inline-flex; align-items: center; }
+  a.btn.call { background: var(--ink); border-color: var(--ink); color: #fff; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; font-size: 12px; color: var(--dim); background: #fafbfc; cursor: pointer; white-space: nowrap; user-select: none; }
+  th[aria-sort=ascending]::after { content: " \2191"; color: var(--ink); }
+  th[aria-sort=descending]::after { content: " \2193"; color: var(--ink); }
+  td { overflow-wrap: break-word; }
+  td .sub { display: none; color: var(--dim); font-size: 12px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td a { text-decoration: none; }
+  td .nw { white-space: nowrap; }
+  .tbl { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 9px; }
+  .pager { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 12px 0; color: var(--dim); font-size: 13px; flex-wrap: wrap; text-align: center; }
+  .empty { color: var(--dim); text-align: center; padding: 30px 10px; }
+  .empty button { margin-top: 10px; }
+  .muted { color: var(--dim); }
+  .list > div { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; margin-bottom: 6px; font-size: 13px; overflow-wrap: anywhere; }
+  .list > div.empty { background: none; border: 0; }
+  .ok { color: var(--green); } .bad { color: var(--red); }
+  .res { display: none; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .card.open-res .res { display: block; }
+  .res textarea { width: 100%; min-height: 52px; border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; font: inherit; resize: vertical; }
+  .res .row { margin-top: 8px; }
+  .res button.good { background: var(--green); border-color: var(--green); color: #fff; }
+  .res button.bad { color: var(--red); }
+  .card.done { opacity: .55; }
+  .done-bar { margin-top: 8px; font-size: 13px; color: var(--green); font-weight: 600; }
+  .done-bar.wait { color: var(--dim); font-weight: 400; }
+  .done-bar.fail { color: var(--red); font-weight: 600; }
+  .sync-note { font-size: 12.5px; color: var(--dim); margin: -4px 0 10px; }
+  .sync-note:empty { display: none; }
+  .sync-note .bad { font-weight: 600; }
+  .toast { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 32px); width: max-content; }
+  .toast.show { opacity: 1; pointer-events: auto; }
+  .toast button { background: none; border: 0; color: #9fb0ff; font-weight: 600; padding: 4px 0 4px 10px; flex: none; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(17,19,24,.38); z-index: 15; display: none; align-items: flex-end; justify-content: center; }
+  .sheet-bg.show { display: flex; }
+  .sheet { background: #fff; width: 100%; max-width: 580px; border-radius: 12px 12px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 94vh; max-height: 94dvh; overflow: auto; overscroll-behavior: contain; }
+  .sheet h3 { font-size: 16px; font-weight: 650; padding-right: 44px; overflow-wrap: anywhere; }
+  .sheet h4 { font-size: 13.5px; font-weight: 650; margin-top: 16px; }
+  .sheet .x { float: right; border: 0; font-size: 22px; line-height: 1; padding: 2px 6px; color: var(--dim); min-width: 40px; min-height: 40px; margin: -8px -6px 0 0; }
+  .sheet .lnk { display: flex; gap: 6px; margin-top: 12px; }
+  .sheet .lnk input { flex: 1; min-width: 0; font-size: 12.5px; color: var(--dim); }
+  .sheet .seg { display: flex; gap: 0; margin-top: 12px; }
+  .sheet .seg button { border-radius: 0; font-size: 13px; }
+  .sheet .seg button:first-child { border-radius: 7px 0 0 7px; }
+  .sheet .seg button:last-child { border-radius: 0 7px 7px 0; margin-left: -1px; }
+  .sheet .seg button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .sheet input.subj { margin-top: 8px; }
+  .sheet textarea { width: 100%; min-height: 210px; margin-top: 8px; border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; font: inherit; font-size: 13.5px; resize: vertical; }
+  .sheet .hint { color: var(--dim); font-size: 12.5px; margin-top: 4px; }
+  .sheet .pdf-n { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+  .sheet .pdf-n input { width: 90px; flex: none; }
+  .sheet .pdf-n button { font-size: 13px; padding: 5px 10px; }
+  .sheet .pdf-n .hint { margin-top: 0; }
+  .sheet #pdf-title { width: 100%; margin-top: 6px; }
+  .sheet .olist { margin-top: 8px; max-height: 40vh; overflow: auto; }
+  .sheet .olist > div { display: flex; gap: 8px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 7px; padding: 6px 6px 6px 10px; margin-bottom: 5px; font-size: 12.5px; }
+  .sheet .olist > div > span { min-width: 0; overflow-wrap: anywhere; }
+  a.mini, button.mini { white-space: nowrap; font-size: 12px; padding: 1px 7px; margin-left: 6px; border: 1px solid var(--line); border-radius: 5px; background: #fff; text-decoration: none; color: var(--ink); }
+  .only-sm, .only-sm-in { display: none; }
+  @media (min-width: 641px) { .sheet-bg { align-items: center; padding: 16px; } .sheet { border-radius: 10px; } }
+  @media (max-width: 640px) {
+    .top .stand { display: none; }
+    .only-sm { display: block; }
+    .only-sm-in { display: inline; }
+    main { padding: 12px 12px calc(40px + env(safe-area-inset-bottom)); }
+    .hide-sm { display: none; }
+    .filters input { flex-basis: 100%; }
+    .filters select { flex-basis: calc(50% - 4px); }
+    th, td { padding: 7px 6px; }
+    th:first-child, td:first-child { padding-left: 10px; }
+    td .sub { display: block; }
+    td button.mini { margin-left: 0; }
+  }
+  /* Fingerziele: mindestens 40px hoch, sobald ein Touchscreen oder ein schmales Fenster da ist */
+  @media (pointer: coarse), (max-width: 640px) {
+    button, a.btn, select, input[type=text], input[type=email], input[type=password], input[type=search] { min-height: 40px; }
+    .row button, .row a.btn { padding: 8px 12px; }
+    .tabs button { min-height: 44px; }
+    a.mini, button.mini { min-height: 40px; padding: 6px 10px; display: inline-flex; align-items: center; margin-top: 2px; }
+    .contact a, td a.tel, .list a { display: inline-flex; align-items: center; min-height: 40px; }
+    .contact { gap: 0 16px; }
+    .toast button { min-height: 40px; }
+  }
+  @media (max-width: 400px) { td .nw { white-space: normal; } }
+  /* Anrufliste: eine Liste fuer automatisch gescannte und selbst gesuchte Leads */
+  .card .tags { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; flex: none; max-width: 55%; }
+  .tag.src { color: var(--dim); background: var(--grey); }
+  .tag.st-due, .tag.st-not_int { color: var(--red); border-color: rgba(196,33,59,.35); }
+  .tag.st-due { font-weight: 600; }
+  .tag.st-closed, .tag.st-interested { color: var(--green); border-color: rgba(25,120,74,.35); font-weight: 600; }
+  .tag.st-no_answer { color: var(--amber); border-color: rgba(154,91,0,.35); }
+  .card.cl.done { opacity: .62; }
+  .cl-note { margin-top: 8px; font-size: 13px; color: var(--dim); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .card.open-res .cl-note { display: none; }
+  .pk { display: inline-block; font-size: 11.5px; line-height: 1.5; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; margin-left: 6px; color: var(--dim); white-space: nowrap; vertical-align: 1px; }
+  .pk-mobile { color: var(--amber); border-color: rgba(154,91,0,.35); }
+  .pk-service { color: var(--red); border-color: rgba(196,33,59,.3); }
+  .pk.hrs.ok { color: var(--green); border-color: rgba(25,120,74,.35); }
+  .pk.hrs.no { color: var(--red); border-color: rgba(196,33,59,.35); }
+  .cl-cb label { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--dim); }
+  .cl-cb input { width: auto; padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; font: inherit; }
+  .row button.quiet { color: var(--dim); }
+  .resbar #cl-call { font-weight: 600; }
+  #t-anrufen .filters input { flex: 1 1 100%; }
+  #t-anrufen .filters select { flex: 1 1 170px; }
+  .resbar #cl-pdf { font-weight: 600; color: var(--blue); border-color: var(--blue); }
+  .resbar #cl-pdf:hover { background: rgba(43,76,255,.07); }
+  #cm { position: fixed; inset: 0; z-index: 12; background: rgba(17,19,24,.45); display: flex; justify-content: center; align-items: flex-start; overflow: auto; padding: 24px 16px; }
+  #cm[hidden], #tool[hidden] { display: none; }
+  #cm-box { width: 100%; max-width: 660px; }
+  .cm-top { display: flex; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; margin-bottom: 9px; }
+  .cm-top .sp { flex: 1; } .cm-top span { color: var(--dim); font-size: 13px; }
+  #cm .empty { background: #fff; border-radius: 9px; }
+  .cm-tel { display: block; margin-top: 12px; text-align: center; background: var(--blue); color: #fff; border-radius: 10px; padding: 13px; font-size: 24px; font-weight: 650; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .cm-tel:hover { background: #1f3be0; }
+  .cm-tags { text-align: center; margin: 8px 0 2px; } .cm-tags .pk:first-child { margin-left: 0; }
+  #tool { position: fixed; inset: 0; z-index: 18; background: rgba(17,19,24,.45); display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .tool-box { background: #fff; width: 100%; max-width: 1240px; height: 100%; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 40px rgba(17,19,24,.25); }
+  .tool-hd { display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 16px; border-bottom: 1px solid var(--line); }
+  .tool-hd b { font-size: 15px; } .tool-hd span { color: var(--dim); font-size: 13px; } .tool-hd .sp { flex: 1; }
+  #ct-frame { flex: 1; width: 100%; min-height: 0; border: 0; display: block; }
+  #b-find { font-weight: 600; }
+  .qrbox { text-align: center; margin-top: 10px; }
+  .qrbox svg { display: block; margin: 0 auto 10px; }
+  .qrbox b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  @media print { .top, .filters, .pager, .row, .toast, .sheet-bg { display: none !important; } body { background: #fff; } }
+  /* Get started: gefuehrte Einfuehrung, nur im Teamprofil */
+  #b-tour { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; white-space: nowrap; }
+  #b-tour:hover { background: #1f3be0; }
+  #b-tour .pg { font-weight: 400; opacity: .85; margin-left: 5px; }
+  #tour-spot { position: fixed; z-index: 60; pointer-events: none; border: 2px solid var(--blue); border-radius: 9px; box-shadow: 0 0 0 9999px rgba(17, 19, 24, .38); transition: left .18s, top .18s, width .18s, height .18s; display: none; }
+  #tour-spot.pulse { animation: tourpulse 1.6s ease-in-out infinite; }
+  @keyframes tourpulse { 50% { border-color: #8fa2ff; } }
+  #tour-card { position: fixed; z-index: 61; width: 372px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 40px rgba(17, 19, 24, .22); padding: 16px 18px 14px; font-size: 14px; display: none; }
+  #tour-card .tc-top { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 12.5px; margin-bottom: 6px; }
+  #tour-card .tc-top .sp { flex: 1; }
+  #tour-card .tc-top button { border: 0; background: none; padding: 2px 4px; color: var(--dim); font-size: 12.5px; }
+  #tour-card .tc-top button:hover { color: var(--ink); }
+  #tour-card .tc-bar { height: 4px; background: var(--grey); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
+  #tour-card .tc-bar i { display: block; height: 100%; background: var(--blue); }
+  #tour-card h3 { font-size: 16.5px; margin: 0 0 6px; }
+  #tour-card p { margin: 0 0 8px; }
+  #tour-card ol, #tour-card ul { margin: 0 0 8px; padding-left: 20px; }
+  #tour-card li { margin: 3px 0; }
+  #tour-card .tc-state { border-radius: 8px; padding: 7px 10px; font-size: 13px; margin: 8px 0 4px; background: var(--grey); color: var(--dim); }
+  #tour-card .tc-state.ok { background: #e7f5ee; color: var(--green); font-weight: 600; }
+  #tour-card .tc-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  #tour-card .tc-btns .sp { flex: 1; }
+  #tour-card .tc-btns .primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  #tour-card .tc-list { list-style: none; padding: 0; margin: 4px 0 10px; border: 1px solid var(--line); border-radius: 9px; }
+  #tour-card .tc-list li { margin: 0; border-top: 1px solid var(--line); }
+  #tour-card .tc-list li:first-child { border-top: 0; }
+  #tour-card .tc-list button { width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 7px 10px; display: flex; gap: 9px; align-items: center; }
+  #tour-card .tc-list button:hover { background: var(--grey); }
+  #tour-card .tc-list .ck { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+  #tour-card .tc-list .done .ck { background: var(--green); border-color: var(--green); }
+  #tour-card .tc-list .cur button { font-weight: 600; }
+  #tour-card .done-tag { color: var(--green); font-weight: 600; }
+  #tour-offer { max-width: 1060px; margin: 12px auto 0; padding: 0 16px; }
+  #tour-offer div { background: #eef1ff; border: 1px solid #c9d2ff; border-radius: 10px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  #tour-offer b { font-size: 15px; }
+  #tour-offer .sp { flex: 1; }
+  #tour-offer .primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <form id="lock-form" autocomplete="on" novalidate>
+    <svg viewBox="0 0 120 120" aria-hidden="true"><polygon points="8,26 30,26 50.5,94 28.5,94" fill="#2a4bff"/><polygon points="28.5,94 50.5,94 71,26 49,26" fill="#2a4bff"/><polygon points="49,26 71,26 91.5,94 69.5,94" fill="#111318"/><polygon points="69.5,94 91.5,94 112,26 90,26" fill="#111318"/></svg>
+    <h1 id="lock-h">Akquise-HQ</h1>
+    <p id="lock-p">Die Daten sind verschlüsselt und werden erst auf diesem Gerät mit dem Passwort geöffnet.</p>
+    <input type="text" name="username" value="westfalen-media" autocomplete="username" style="display:none">
+    <input type="password" id="pw" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort" enterkeyhint="go">
+    <label class="rem"><input type="checkbox" id="remember" checked> <span id="lock-rem">Auf diesem Gerät merken</span></label>
+    <button class="primary" type="submit" id="unlock">Öffnen</button>
+    <div class="err" id="lock-err" role="alert" aria-live="polite"></div>
+  </form>
+</div>
+
+<div id="app">
+  <div class="top">
+    <div class="bar">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><polygon points="8,26 30,26 50.5,94 28.5,94" fill="#2a4bff"/><polygon points="28.5,94 50.5,94 71,26 49,26" fill="#2a4bff"/><polygon points="49,26 71,26 91.5,94 69.5,94" fill="#111318"/><polygon points="69.5,94 91.5,94 112,26 90,26" fill="#111318"/></svg>
+      <span class="ttl">Akquise-HQ</span>
+      <span class="stand" id="stand"></span>
+      <span class="sp"></span>
+      <button id="b-find" type="button" class="primary" title="Neue Betriebe suchen und in die Anrufliste übernehmen">Unternehmen finden</button>
+      <button id="b-phone" type="button" title="Handy verbinden, um aus der Anrufliste heraus anzurufen">Telefon</button>
+      <button id="b-data" type="button" title="Export, Import und Ergebnisse auf diesem Gerät">Daten</button>
+      <button id="b-lock" type="button" title="Sperren und gemerktes Passwort vergessen">Sperren</button>
+    </div>
+    <div class="tabs" id="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="anrufen" data-team class="on" aria-selected="true" title="Alle Leads zum Anrufen: automatisch gescannt und selbst gesucht"><span class="tl">Anrufliste</span><span class="n" id="n-anrufen"></span></button>
+      <button type="button" role="tab" data-tab="leads" aria-selected="false" title="Alle Betriebe aus dem Lead Finder, zum Nachschlagen">Datenbank<span class="n" id="n-leads"></span></button>
+      <button type="button" role="tab" data-tab="laeufe" aria-selected="false">Nachtläufe</button>
+      <button type="button" role="tab" data-tab="nachschub" aria-selected="false">Nachschub</button>
+      <button type="button" role="tab" data-tab="entwuerfe" aria-selected="false">Entwürfe<span class="n" id="n-entwuerfe"></span></button>
+      <button type="button" role="tab" data-tab="results" data-team aria-selected="false" hidden>My results<span class="n" id="n-results"></span></button>
+      <button type="button" role="tab" data-tab="guide" data-team aria-selected="false" hidden>How it works</button>
+    </div>
+  </div>
+  <main>
+    <section id="t-heute" role="tabpanel" hidden></section>
+    <section id="t-anrufen" role="tabpanel"></section>
+    <section id="t-results" role="tabpanel" hidden></section>
+    <section id="t-guide" role="tabpanel" hidden></section>
+    <section id="t-leads" role="tabpanel" hidden></section>
+    <section id="t-laeufe" role="tabpanel" hidden></section>
+    <section id="t-nachschub" role="tabpanel" hidden></section>
+    <section id="t-entwuerfe" role="tabpanel" hidden></section>
+  </main>
+</div>
+<div id="cm" role="dialog" aria-modal="true" aria-label="Anrufmodus" hidden><div id="cm-box"></div></div>
+<div id="tool" role="dialog" aria-modal="true" aria-label="Unternehmen finden" hidden><div class="tool-box">
+  <div class="tool-hd"><b id="tool-ttl">Unternehmen finden</b><span id="tool-sub">Treffer mit „Hinzufügen“ in die Anrufliste übernehmen</span><span class="sp"></span><button type="button" class="primary" id="tool-x">Fertig</button></div>
+  <iframe id="ct-frame" title="Unternehmen finden"></iframe></div></div>
+<div class="sheet-bg" id="sheet-bg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="imp-file" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const b64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const NF = new Intl.NumberFormat('de-DE');
+const num = (n) => (n == null || n === '' || isNaN(n)) ? '' : NF.format(n);
+const COLL = new Intl.Collator('de', { sensitivity: 'base', numeric: true });
+// Nur echte Web-Adressen werden Links, nie javascript: oder data: aus fremden Kartendaten
+const safeUrl = (u) => { const s = String(u || '').trim(); return /^https?:\/\/[^\s"'<>]+$/i.test(s) ? s : ''; };
+const telHref = (p) => 'tel:' + String(p || '').replace(/[^0-9+]/g, '');
+const fmtPhone = (p) => { const s = String(p || '').trim(), m = s.match(/^\+49(\d{4,})$/); return m ? '+49 ' + m[1] : s; };
+const cssId = (s) => (window.CSS && CSS.escape) ? CSS.escape(s) : String(s).replace(/["\\]/g, '\\$&');
+const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } } };
+let D = null, KEY = null, ENV = null, ENV_TAG = null;
+
+let toastTimer = null;
+function toast(msg, action, ms) {
+  const t = $('#toast'); t.textContent = '';
+  t.appendChild(Object.assign(document.createElement('span'), { textContent: msg }));
+  if (action) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: action.label });
+    b.onclick = () => { t.classList.remove('show'); action.fn(); };
+    t.appendChild(b);
+  }
+  t.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2200);
+}
+function fmtDate(iso, withTime = true) {
+  if (!iso) return '';
+  const s = String(iso);
+  const d = new Date(/^\d{4}-\d{2}-\d{2} \d/.test(s) ? s.replace(' ', 'T') : s);
+  if (isNaN(d)) return s;
+  return d.toLocaleString('de-DE', withTime ? { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+    : { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+// Datum fuer Dateinamen in Ortszeit (toISOString waere UTC und nach Mitternacht noch der Vortag)
+function localDate() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const ts = (s) => { const t = Date.parse(String(s || '')); return isNaN(t) ? 0 : t; };
+
+async function copyText(txt, msg) {
+  try { await navigator.clipboard.writeText(txt); return toast(msg); } catch (_) { /* Fallback unten */ }
+  const ta = Object.assign(document.createElement('textarea'), { value: txt });
+  ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+  ta.remove();
+  toast(ok ? msg : 'Kopieren ging nicht, bitte von Hand markieren', null, ok ? 2200 : 3500);
+}
+
+/* ---------- Key storage: non-extractable CryptoKey in IndexedDB ---------- */
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('akquise-hq', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('k');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
+  });
+}
+// Erst nach oncomplete ist geschrieben bzw. geloescht. Vorher neu laden kann den Vorgang abbrechen.
+const txDone = (tx) => new Promise(res => { tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); });
+async function keyGet() { try { const db = await idb(); return await new Promise(r => { const q = db.transaction('k').objectStore('k').get('key'); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch (_) { return null; } }
+async function keyPut(v) { try { const db = await idb(); const tx = db.transaction('k', 'readwrite'); tx.objectStore('k').put(v, 'key'); return await txDone(tx); } catch (_) { return false; } }
+async function keyDel() { try { const db = await idb(); const tx = db.transaction('k', 'readwrite'); tx.objectStore('k').delete('key'); return await txDone(tx); } catch (_) { return false; } }
+
+async function deriveKey(pw, env) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(env.salt), iterations: env.iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function decrypt(key, env) {
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(env.iv) }, key, b64(env.ct));
+  const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(stream).text());
+}
+class UserError extends Error {}
+async function fetchEnv() {
+  let r;
+  try { r = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' }); }
+  catch (_) { throw new UserError('Keine Verbindung. Bitte Netz prüfen und noch einmal auf Öffnen tippen.'); }
+  if (!r.ok) throw new UserError('Daten nicht erreichbar (HTTP ' + r.status + '). Bitte später noch einmal versuchen.');
+  const tag = r.headers.get('etag') || r.headers.get('last-modified') || null;
+  let env; try { env = await r.json(); } catch (_) { throw new UserError('Die Datendatei ist unvollständig. Bitte neu laden.'); }
+  if (!env || !env.salt || !env.iv || !env.ct || !env.iter) throw new UserError('Die Datendatei ist beschädigt.');
+  return { env, tag };
+}
+let TEAM_ENVS = null, TEAMM = null;   // Team-Zugaenge (team.json): eigene Passwoerter, eigener kleiner Datensatz ohne Justins Daten
+async function getTeam() {
+  if (TEAM_ENVS) return TEAM_ENVS;
+  try { const r = await fetch('team.json?t=' + Date.now(), { cache: 'no-store' }); const v = r.ok ? await r.json() : []; TEAM_ENVS = Array.isArray(v) ? v.filter(e => e && e.salt && e.iv && e.ct && e.iter) : []; }
+  catch (_) { TEAM_ENVS = []; }
+  return TEAM_ENVS;
+}
+async function getEnv() { if (!ENV) { const x = await fetchEnv(); ENV = x.env; ENV_TAG = x.tag; } return ENV; }
+function missingFeature() {
+  if (!window.isSecureContext) return 'Die Seite muss über https geöffnet werden.';
+  if (!window.crypto || !crypto.subtle) return 'Dieser Browser kann die verschlüsselten Daten nicht öffnen. Bitte einen aktuellen Safari, Chrome oder Firefox nehmen.';
+  if (!window.DecompressionStream || !window.indexedDB) return 'Dieser Browser ist zu alt für das HQ. Bitte iOS oder den Browser aktualisieren (Safari ab 16.4).';
+  return '';
+}
+const errText = (e) => e instanceof UserError ? e.message : 'Öffnen ging nicht (' + ((e && (e.name || e.message)) || 'unbekannt') + ').';
+let BUSY = false;
+// Sperrbildschirm auf Englisch, wenn das Geraet nicht deutsch eingestellt ist (Teamzugang aus dem Ausland)
+const LOCK_EN = !/^de/i.test(navigator.language || 'de');
+const LT = (de, en) => LOCK_EN ? en : de;
+if (LOCK_EN) {
+  $('#lock-h').textContent = 'Westfalen Media HQ';
+  $('#lock-p').textContent = 'The data is encrypted and only opened on this device with your password.';
+  $('#pw').placeholder = 'Password'; $('#pw').setAttribute('aria-label', 'Password');
+  $('#lock-rem').textContent = 'Remember on this device';
+  $('#unlock').textContent = 'Open';
+}
+function lockBusy(txt) { BUSY = true; $('#unlock').disabled = true; $('#unlock').textContent = txt; }
+function lockIdle() { BUSY = false; $('#unlock').disabled = false; $('#unlock').textContent = LT('Öffnen', 'Open'); }
+
+async function start() {
+  // Alte Adresse /leads leitet mit ?tab=anrufen hierher: dann gleich das Lead-Tool zeigen
+  const qt = new URLSearchParams(location.search).get('tab');
+  if (qt && /^[a-z]+$/.test(qt)) { store.set('akq-tab', qt); history.replaceState(null, '', location.pathname); }
+  const miss = missingFeature();
+  if (miss) { $('#lock-err').textContent = miss; $('#unlock').disabled = true; return; }
+  lockBusy(LT('Lade Daten...', 'Loading...'));
+  try { await getEnv(); } catch (e) { lockIdle(); $('#lock-err').textContent = errText(e); return; }
+  const saved = await keyGet();
+  if (saved && saved.key && (saved.key.usages || []).includes('encrypt')) {
+    if (saved.salt === ENV.salt) {
+      try { D = normalize(await decrypt(saved.key, ENV)); KEY = saved.key; lockIdle(); return show(); } catch (_) { await keyDel(); }
+    } else {
+      const te = (await getTeam()).find(e => e.salt === saved.salt);
+      try { const d = te && await decrypt(saved.key, te); if (d && d.role === 'team') { KEY = saved.key; lockIdle(); return showTeam(d); } } catch (_) {}
+      await keyDel();
+    }
+  } else if (saved) await keyDel();
+  lockIdle();
+  $('#pw').focus();
+}
+$('#lock-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  if (BUSY || D) return;
+  const err = $('#lock-err'), pw = $('#pw').value;
+  err.textContent = '';
+  if (!pw) { err.textContent = LT('Bitte das Passwort eingeben.', 'Please enter the password.'); return $('#pw').focus(); }
+  lockBusy(LT('Öffne...', 'Opening...'));
+  try {
+    const env = await getEnv();
+    let key, data;
+    try { key = await deriveKey(pw, env); data = await decrypt(key, env); }
+    catch (e) {
+      if (!(e && e.name === 'OperationError')) throw e;
+      // Kein Hauptpasswort: ist es ein Teamzugang?
+      for (const te of await getTeam()) {
+        try {
+          const k = await deriveKey(pw, te), d = await decrypt(k, te);
+          if (!d || d.role !== 'team') continue;
+          KEY = k;
+          if ($('#remember').checked && !(await keyPut({ key: k, salt: te.salt }))) toast('Could not remember the password on this device, please enter it again next time', null, 4000);
+          $('#pw').value = ''; lockIdle();
+          return showTeam(d);
+        } catch (_) {}
+      }
+      throw new UserError(LT('Passwort stimmt nicht.', 'Wrong password.'));
+    }
+    D = normalize(data); KEY = key;
+    if ($('#remember').checked && !(await keyPut({ key, salt: env.salt }))) toast('Merken ging auf diesem Gerät nicht, beim nächsten Mal das Passwort neu eingeben', null, 4000);
+    $('#pw').value = '';
+    lockIdle();
+    show();
+  } catch (e) {
+    D = null; lockIdle();
+    err.textContent = errText(e);
+    $('#pw').select(); $('#pw').focus();
+  }
+});
+$('#b-lock').addEventListener('click', async () => {
+  const n = outbox().filter(i => !i.sent).length;
+  if (n && TEAMM && !confirm(`${n} result${n === 1 ? ' has' : 's have'} not reached Justin yet. They stay on this device and are sent the next time you open the tool. Lock anyway?`)) return;
+  if (n && !TEAMM && !confirm(`${n} Ergebnis${n === 1 ? ' ist' : 'se sind'} noch nicht beim Mac. Sie bleiben auf diesem Gerät und gehen nach dem nächsten Öffnen raus. Trotzdem sperren?`)) return;
+  await keyDel(); location.reload();
+});
+
+/* ---------- Daten vorbereiten ---------- */
+const TIER_CLASS = { 'Keine eigene Website': 'none', 'Website kaputt': 'kaputt', 'Grobe Mängel': 'grob', 'Mängel': '' };
+const STATUS_DE = { untouched: 'offen', queued: 'Entwurf da', sent: 'kontaktiert', replied: 'Interesse', booked: 'Termin', won: 'Kunde', lost: 'kein Interesse', dead: 'tot' };
+const nl = (k) => (D.niche_labels || {})[k] || String(k || '').replace(/_/g, ' ');
+const host = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const phones = (p) => String(p || '').split(';').map(x => x.trim()).filter(Boolean);
+const digitsOf = (p) => phones(p).map(x => x.replace(/\D/g, '')).join(' ');
+let MORN = new Map(), LEADS = new Map();
+
+function normalize(d) {
+  if (!d || typeof d !== 'object') throw new UserError('Die Daten sind leer.');
+  d.morning = Object.assign({ total: 0, tiers: {}, coverage: {} }, d.morning || {});
+  if (!Array.isArray(d.morning.items)) d.morning.items = [];
+  for (const k of ['leads', 'runs', 'drafts']) if (!Array.isArray(d[k])) d[k] = [];
+  for (const k of ['reports', 'links', 'mails', 'niche_labels', 'settings', 'scrape']) if (!d[k] || typeof d[k] !== 'object') d[k] = {};
+  return d;
+}
+// Orte ohne Gross/Kleinschreibung und Leerzeichen-Unterschiede zusammenfassen ("bielefeld" = "Bielefeld"),
+// angezeigt wird die haeufigste sauber geschriebene Form
+const cityKey = (c) => String(c || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('de');
+function normCities() {
+  const v = new Map();
+  for (const x of [...D.morning.items, ...D.leads]) {
+    const k = cityKey(x.city); if (!k) continue;
+    const s = String(x.city).trim().replace(/\s+/g, ' ');
+    if (!v.has(k)) v.set(k, new Map());
+    v.get(k).set(s, (v.get(k).get(s) || 0) + 1);
+  }
+  const best = new Map();
+  for (const [k, m] of v) {
+    const forms = [...m.entries()].sort((a, b) => (/^\p{Lu}/u.test(b[0]) - /^\p{Lu}/u.test(a[0])) || b[1] - a[1]);
+    let f = forms[0][0];
+    if (!/\p{Lu}/u.test(f)) f = f.replace(/(^|[\s(\-])(\p{Ll})/gu, (_, a, c) => a + c.toLocaleUpperCase('de'));
+    best.set(k, f);
+  }
+  for (const x of [...D.morning.items, ...D.leads]) x.city = best.get(cityKey(x.city)) || '';
+}
+function indexData() {
+  normCities();
+  MORN = new Map(D.morning.items.map(i => [i.id, i]));
+  LEADS = new Map(D.leads.map(l => [l.id, l]));
+  for (const i of D.morning.items) {
+    i._h = [i.name, i.address, i.city, nl(i.niche), i.opener, i.tier, host(i.website), ...(i.findings || []).map(f => f.title)].join(' ').toLowerCase();
+    i._d = digitsOf(i.phone);
+  }
+  for (const l of D.leads) {
+    l._h = [l.name, l.address, l.city, nl(l.niche), host(l.website), l.top, STATUS_DE[l.status] || l.status].join(' ').toLowerCase();
+    l._d = digitsOf(l.phone);
+  }
+}
+// Suche: alle Woerter muessen vorkommen; reine Ziffernfolgen suchen in den Telefonnummern (0521 ... findet +49521 ...)
+function makeQuery(raw) {
+  const q = String(raw || '').trim().toLowerCase(); if (!q) return null;
+  let d = /^[\d\s()\/+.-]+$/.test(q) ? q.replace(/\D/g, '') : '';
+  if (d.startsWith('00')) d = d.slice(2); else if (d.startsWith('0')) d = '49' + d.slice(1);
+  return { words: q.split(/\s+/), digits: d.length >= 4 ? d : '' };
+}
+const hit = (Q, o) => !Q || (Q.digits ? o._d.includes(Q.digits) : Q.words.every(w => o._h.includes(w)));
+
+/* ---------- Rueckweg: Ergebnisse an den Mac (verschluesselt ueber den Eingang) ---------- */
+const RESULT_LABEL = { termin: 'Termin', interesse: 'Interesse', kein_interesse: 'Kein Interesse', falsch: 'Nummer falsch', nicht_erreicht: 'Nicht erreicht', notiz: 'Notiz' };
+const OUTBOX = 'akq-outbox';
+const UNDO_MS = 6000, NOTE_MAX = 800;   // NOTE_MAX haelt den verschluesselten Eintrag sicher unter dem Limit des Eingangs (4096 Zeichen)
+let PENDING = new Map();   // lead_id -> letztes Ergebnis, das der Mac noch nicht veroeffentlicht hat
+let REMOTE = [];           // Ergebnisse, die schon im Eingang liegen (auch von anderen Geraeten)
+let SYNC_ERR = '';
+const b64e = (u8) => { let s = ''; const a = new Uint8Array(u8); for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); };
+
+function cleanEv(x) {
+  if (!x || typeof x !== 'object') return null;
+  const ev = { eid: x.eid, lead_id: x.lead_id, name: x.name == null ? '' : x.name, result: x.result, note: x.note == null ? '' : x.note, at: x.at };
+  if (typeof ev.eid !== 'string' || !/^[a-z0-9-]{8,40}$/.test(ev.eid)) return null;
+  if (typeof ev.lead_id !== 'string' || !ev.lead_id || ev.lead_id.length > 64) return null;
+  if (!Object.prototype.hasOwnProperty.call(RESULT_LABEL, ev.result)) return null;
+  if (typeof ev.at !== 'string' || !ts(ev.at)) return null;
+  if (typeof ev.name !== 'string' || typeof ev.note !== 'string') return null;
+  ev.name = ev.name.slice(0, 200); ev.note = ev.note.slice(0, NOTE_MAX);
+  // Zusatzangaben aus dem Lead-Tool (Teamzugang: der Mac kennt diese Leads nicht)
+  for (const k of ['phone', 'place', 'region', 'website']) if (typeof x[k] === 'string' && x[k]) ev[k] = x[k].slice(0, 200);
+  return ev;
+}
+function outbox() {
+  let v; try { v = JSON.parse(store.get(OUTBOX) || '[]'); } catch (_) { v = []; }
+  return Array.isArray(v) ? v.filter(i => i && cleanEv(i.ev)) : [];
+}
+function saveOutbox(o) {
+  if (store.set(OUTBOX, JSON.stringify(o))) return true;
+  toast('Speichern auf diesem Gerät ging nicht (Speicher voll oder privates Fenster)', null, 4500);
+  return false;
+}
+// Immer frisch lesen, aendern, schreiben: so geht nichts verloren, was waehrend eines Sendevorgangs dazukam
+function editOutbox(fn) { const o = outbox(); const r = fn(o) || o; saveOutbox(r); return r; }
+
+async function encEvent(ev) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, KEY, new TextEncoder().encode(JSON.stringify(ev)));
+  return b64e(iv) + '.' + b64e(ct);
+}
+async function decEvent(blob) {
+  const [iv, ct] = String(blob).split('.');
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(iv) }, KEY, b64(ct))));
+}
+const newerThanData = (ev) => ts(ev.at) > ts(D.generated_at);
+function computePending() {
+  const m = new Map();
+  const add = (ev, state, msg) => {
+    if (!newerThanData(ev)) return;
+    const cur = m.get(ev.lead_id);
+    if (!cur || ts(cur.at) <= ts(ev.at)) m.set(ev.lead_id, { ...ev, state, msg });
+  };
+  for (const ev of REMOTE) add(ev, 'sent');
+  for (const it of outbox()) add(it.ev, it.sent ? 'sent' : it.failed ? 'failed' : 'wait', it.failed || '');
+  PENDING = m;
+}
+async function withTimeout(url, opts, ms) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 15000);
+  try { return await fetch(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(t); }
+}
+async function postEvent(ev) {
+  try {
+    const r = await withTimeout(D.sync.url + '/events', { method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + D.sync.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: ev.eid, blob: await encEvent(ev) }) });
+    if (r.ok) return { ok: true };
+    if (r.status === 400 || r.status === 413) return { fatal: true, msg: 'vom Eingang abgelehnt' };
+    if (r.status === 401 || r.status === 403) return { msg: 'Eingang lehnt den Zugang ab, Seite neu laden' };
+    if (r.status === 507) return { msg: 'Eingang voll, der Mac holt gerade nicht ab' };
+    return { msg: 'Eingang antwortet mit Fehler ' + r.status };
+  } catch (_) {
+    return { msg: navigator.onLine === false ? 'offline, wird automatisch nachgesendet' : 'Eingang nicht erreichbar, wird automatisch nachgesendet' };
+  }
+}
+let FLUSHING = null, FLUSH_AGAIN = false;
+function flushOutbox() {
+  if (!D || !D.sync) return Promise.resolve();
+  pdfFlush();
+  if (FLUSHING) { FLUSH_AGAIN = true; return FLUSHING; }
+  FLUSHING = (async () => {
+    // Erst nach der Zuweisung oben weiterlaufen, sonst setzt finally FLUSHING zu frueh zurueck und die Sperre bleibt haengen
+    await Promise.resolve();
+    try {
+      do {
+        FLUSH_AGAIN = false;
+        // Nur eigene Eintraege senden: Teamergebnisse nie mit Justins Schluessel und umgekehrt (gemeinsames Geraet)
+        const me = TEAMM ? TEAMM.member : '';
+        const due = outbox().filter(i => !i.sent && !i.failed && (i.sendAfter || 0) <= Date.now() && (i.team || '') === me);
+        for (const item of due) {
+          const res = await postEvent(item.ev);
+          editOutbox(o => { const x = o.find(i => i.ev.eid === item.ev.eid); if (x) { if (res.ok) { x.sent = true; x.sentAt = Date.now(); } else if (res.fatal) x.failed = res.msg; } return o; });
+          SYNC_ERR = res.ok || res.fatal ? '' : res.msg;
+          if (!res.ok && !res.fatal) break;   // offline: Rest beim naechsten Versuch
+        }
+        editOutbox(o => o.filter(i => !i.sent || newerThanData(i.ev)));
+      } while (FLUSH_AGAIN);
+    } finally { FLUSHING = null; refreshDone(); }
+  })();
+  return FLUSHING;
+}
+async function loadRemote() {
+  if (!D || !D.sync) return;
+  try {
+    const r = await withTimeout(D.sync.url + '/events', { headers: { 'Authorization': 'Bearer ' + D.sync.token } });
+    if (!r.ok) return;
+    const out = [];
+    for (const e of (await r.json()).events || []) { try { const ev = cleanEv(await decEvent(e.blob)); if (ev) out.push(ev); } catch (_) {} }
+    REMOTE = out;
+    refreshDone();
+  } catch (_) {}
+}
+function record(item, result, noteOverride) {
+  const card = $(`#h-list .card[data-id="${cssId(item.id)}"]`);
+  const ta = card && card.querySelector('textarea');
+  const note = String(noteOverride || (ta ? ta.value : '')).trim().slice(0, NOTE_MAX);
+  if (result === 'notiz' && !note) { toast('Erst eine Notiz schreiben'); if (ta) ta.focus(); return; }
+  const ev = { eid: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10).padEnd(8, '0'), lead_id: item.id, name: item.name || '',
+    result, note, at: new Date().toISOString().slice(0, 19) + '+00:00' };
+  const o = outbox(); o.push({ ev, sendAfter: Date.now() + UNDO_MS });
+  if (!saveOutbox(o)) return;
+  if (card) { card.classList.remove('open-res'); if (ta) ta.value = ''; }
+  refreshDone();
+  toast(RESULT_LABEL[result] + ' eingetragen', { label: 'Rückgängig', fn: () => undo(ev.eid) }, UNDO_MS);
+  setTimeout(flushOutbox, UNDO_MS + 300);
+  // Nach Interesse oder Termin gleich den Bericht zum Verschicken anbieten
+  if ((result === 'interesse' || result === 'termin') && D.links[item.id]) openSend(item.id);
+}
+function undo(eid) {
+  const it = outbox().find(i => i.ev.eid === eid);
+  if (!it) return toast('Nicht mehr da, bitte am Mac korrigieren', null, 3000);
+  if (it.sent || (!it.failed && (it.sendAfter || 0) <= Date.now())) return toast('Schon unterwegs zum Mac, bitte dort korrigieren', null, 3000);
+  editOutbox(o => o.filter(i => i.ev.eid !== eid));
+  refreshDone(); toast('Zurückgenommen');
+}
+function refreshDone() {
+  if (!D) return;
+  if (TEAMM) return renderTeamResults();
+  computePending();
+  $$('#h-list .card').forEach(card => {
+    const p = PENDING.get(card.dataset.id), bar = card.querySelector('.done-bar');
+    card.classList.toggle('done', !!p && p.result !== 'notiz' && p.state !== 'failed');
+    if (!p) { if (bar) bar.remove(); return; }
+    const where = p.state === 'wait' ? (SYNC_ERR ? 'wartet: ' + SYNC_ERR : 'wird gleich gesendet')
+      : p.state === 'failed' ? 'nicht angenommen, unter Daten ansehen'
+      : 'beim Mac angekommen, wird beim nächsten Abgleich eingetragen';
+    const el = bar || card.querySelector('.hd').insertAdjacentElement('afterend', Object.assign(document.createElement('div'), { className: 'done-bar' }));
+    el.textContent = `${RESULT_LABEL[p.result]}${p.note ? ': ' + p.note : ''} · ${where}`;
+    el.classList.toggle('wait', p.state === 'wait'); el.classList.toggle('fail', p.state === 'failed');
+  });
+  updateSyncNote();
+  if (!$('#t-leads').hidden && $('#l-body')) drawLeads();
+  if (TAB === 'anrufen') clDraw();
+}
+function updateSyncNote() {
+  const sn = $('#sync-note'); if (!sn) return;
+  const o = outbox(), wait = o.filter(i => !i.sent && !i.failed).length, bad = o.filter(i => i.failed).length;
+  const n = [...PENDING.values()].filter(p => p.result !== 'notiz').length;
+  const parts = [];
+  if (n) parts.push(esc(`${num(n)} Ergebnis${n === 1 ? '' : 'se'} seit dem letzten Stand eingetragen.`));
+  if (wait && SYNC_ERR) parts.push(`<span class="bad">${esc(`${wait} noch nicht gesendet (${SYNC_ERR}).`)}</span> <button type="button" class="mini" data-act="flush">Jetzt senden</button>`);
+  if (bad) parts.push(`<span class="bad">${esc(`${bad} vom Eingang abgelehnt.`)}</span> <button type="button" class="mini" data-act="data">Ansehen</button>`);
+  sn.innerHTML = parts.join(' ');
+}
+window.addEventListener('online', () => { if (D) flushOutbox(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D) { flushOutbox(); checkNewer(); } });
+setInterval(() => { if (!document.hidden && D) flushOutbox(); }, 60000);
+// Anderer Tab hat Ergebnisse eingetragen oder importiert: Anzeige nachziehen
+window.addEventListener('storage', (e) => { if (e.key === OUTBOX && D) refreshDone(); });
+
+/* Neuer Stand vom Mac? Nur Kopfzeilen holen, nicht die ganze Datei */
+let lastCheck = Date.now();
+async function checkNewer() {
+  if (TEAMM) return;
+  if (!ENV_TAG || Date.now() - lastCheck < 120000) return;
+  lastCheck = Date.now();
+  try {
+    const r = await withTimeout('data.json?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' }, 10000);
+    const tag = r.headers.get('etag') || r.headers.get('last-modified');
+    if (r.ok && tag && tag !== ENV_TAG) toast('Neuer Stand vom Mac da', { label: 'Laden', fn: reloadData }, 12000);
+  } catch (_) {}
+}
+async function reloadData() {
+  try {
+    const { env, tag } = await fetchEnv();
+    if (env.salt !== ENV.salt) return location.reload();   // neues Passwort: neu entsperren
+    const data = normalize(await decrypt(KEY, env));
+    ENV = env; ENV_TAG = tag; D = data;
+    show(); toast('Stand ' + fmtDate(D.generated_at) + ' geladen');
+  } catch (e) { toast('Neu laden ging nicht: ' + errText(e), null, 4000); }
+}
+
+/* ---------- Rendering ---------- */
+let TAB = 'anrufen';
+function setTab(tab) {
+  if (tab === 'heute' || !$('#t-' + tab)) tab = 'anrufen';
+  if (TEAMM && !['anrufen', 'results', 'guide'].includes(tab)) tab = 'anrufen';
+  if (!TEAMM && (tab === 'results' || tab === 'guide')) tab = 'anrufen';
+  if (tab === 'guide') renderTeamGuide();
+  TAB = tab;
+  $$('#tabs button').forEach(x => { const on = x.dataset.tab === tab; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+  $$('main section').forEach(s => s.hidden = s.id !== 't-' + tab);
+  store.set('akq-tab', tab);
+  if (tab === 'leads') drawLeads();
+  if (tab === 'anrufen') clDraw();
+}
+function show() {
+  indexData();
+  $('#lock').style.display = 'none'; $('#app').style.display = 'block';
+  $('#stand').textContent = 'Stand ' + fmtDate(D.generated_at);
+  $('#n-leads').textContent = num(D.leads.length);
+  $('#n-entwuerfe').textContent = D.drafts.length ? num(D.drafts.length) : '';
+  computePending();
+  renderLeads(); renderLaeufe(); renderNachschub(); renderEntwuerfe();
+  setTab(store.get('akq-tab') || 'anrufen');
+  flushOutbox(); loadRemote();
+  ctCount(); ctSync(); setTimeout(ctLoad, 2500);
+}
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tab]'); if (!b) return;
+  setTab(b.dataset.tab);
+  window.scrollTo(0, 0);
+});
+const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+const emptyBox = (txt, reset) => `<div class="empty">${esc(txt)}${reset ? `<br><button type="button" data-act="${reset}">Filter zurücksetzen</button>` : ''}</div>`;
+
+/* Heute */
+const FH0 = { q: '', tier: '', niche: '', city: '', done: 'hide' };
+let FH = { ...FH0 }, hShown = 60;
+function renderHeute() {
+  const m = D.morning, el = $('#t-heute');
+  const niches = [...new Set(m.items.map(i => i.niche))].sort((a, b) => COLL.compare(nl(a), nl(b)));
+  const cities = [...new Set(m.items.map(i => i.city).filter(Boolean))].sort(COLL.compare);
+  const tiers = Object.keys(TIER_CLASS).filter(t => (m.tiers || {})[t] != null).concat(Object.keys(m.tiers || {}).filter(t => !(t in TIER_CLASS)));
+  el.innerHTML = `
+    <div class="summary only-sm">Stand ${esc(fmtDate(D.generated_at))}</div>
+    <div class="stats">
+      <div><b>${num(m.total)}</b><span>anrufbar</span></div>
+      ${tiers.map(k => `<div><b>${num(m.tiers[k])}</b><span>${esc(k)}</span></div>`).join('')}
+      <div><b>${num((m.coverage || {}).checked || 0)}</b><span>von ${num((m.coverage || {}).eligible || 0)} geprüft</span></div>
+    </div>
+    <div class="filters">
+      <input type="search" id="h-q" data-f="q" value="${esc(FH.q)}" placeholder="Suchen: Name, Ort, Befund, Telefon" aria-label="Suchen" enterkeyhint="search" autocomplete="off">
+      <select id="h-tier" data-f="tier" aria-label="Stufe">${opt('', 'Alle Stufen', FH.tier)}${Object.keys(TIER_CLASS).map(t => opt(t, t, FH.tier)).join('')}</select>
+      <select id="h-niche" data-f="niche" aria-label="Branche">${opt('', 'Alle Branchen', FH.niche)}${niches.map(n => opt(n, nl(n), FH.niche)).join('')}</select>
+      <select id="h-city" data-f="city" aria-label="Ort">${opt('', 'Alle Orte', FH.city)}${cities.map(c => opt(c, c, FH.city)).join('')}</select>
+      <select id="h-done" data-f="done" aria-label="Erledigte">${opt('hide', 'Erledigte ausblenden', FH.done)}${opt('show', 'Erledigte zeigen', FH.done)}</select>
+    </div>
+    <div class="resbar"><span id="h-count"></span><span class="sp"></span>
+      <button type="button" data-act="pdf" title="Gefilterte Liste als Anrufliste zum Ausdrucken oder als PDF">PDF</button>
+      <button type="button" data-act="csv-heute" title="Gefilterte Liste als CSV für Excel">CSV</button>
+      <button type="button" data-act="csv-ct" title="Gefilterte Liste als CSV für den Call Tracker">Für Call Tracker</button></div>
+    <div class="sync-note" id="sync-note"></div>
+    <div id="h-list"></div>
+    <div class="pager"><button type="button" id="h-more" data-act="more-cards" hidden>Mehr zeigen</button></div>`;
+  drawHeute();
+}
+const isDone = (i) => { const p = PENDING.get(i.id); return !!p && p.result !== 'notiz' && p.state === 'sent'; };
+// Welche Filter schliessen den Eintrag aus? Grundlage fuer Liste und Trefferzahlen
+function hFails(i) {
+  const f = [];
+  if (FH.tier && i.tier !== FH.tier) f.push('tier');
+  if (FH.niche && i.niche !== FH.niche) f.push('niche');
+  if (FH.city && i.city !== FH.city) f.push('city');
+  if (FH.done === 'hide' && isDone(i)) f.push('done');
+  return f;
+}
+function filteredHeute() {
+  const Q = makeQuery(FH.q);
+  return D.morning.items.filter(i => hit(Q, i) && !hFails(i).length);
+}
+// Trefferzahl je Option: alle anderen gesetzten Filter und die Suche gelten, nur der eigene nicht
+function countFacets(items, Q, fails, dims, val) {
+  const c = {}; for (const d of dims) c[d] = new Map();
+  const inc = (d, v) => c[d].set(v, (c[d].get(v) || 0) + 1);
+  for (const x of items) {
+    if (!hit(Q, x)) continue;
+    const f = fails(x); if (f.length > 1) continue;
+    for (const d of dims) if (!f.length || f[0] === d) { inc(d, ''); for (const v of val(x, d)) if (v !== '') inc(d, v); }
+  }
+  return c;
+}
+// Dropdown neu fuellen: "Bielefeld (42)", Optionen ohne Treffer ausgegraut am Ende
+function fillSelect(sel, opts, counts, cur) {
+  if (!sel) return;
+  const n = (v) => counts.get(v) || 0;
+  const head = opts.filter(o => o.v === ''), rest = opts.filter(o => o.v !== '');
+  const list = [...head, ...rest.filter(o => n(o.v) || o.v === cur), ...rest.filter(o => !n(o.v) && o.v !== cur)];
+  sel.innerHTML = list.map(o => `<option value="${esc(o.v)}"${o.v === cur ? ' selected' : ''}${!n(o.v) && o.v !== cur && o.v !== '' ? ' disabled' : ''}>${esc(o.label)} (${num(n(o.v))})</option>`).join('');
+}
+function drawHeuteFilters() {
+  const Q = makeQuery(FH.q), m = D.morning;
+  const c = countFacets(m.items, Q, hFails, ['tier', 'niche', 'city', 'done'], (i, d) =>
+    d === 'done' ? (isDone(i) ? ['show'] : ['show', 'hide']) : [i[d] || '']);
+  const niches = [...new Set(m.items.map(i => i.niche))].sort((a, b) => COLL.compare(nl(a), nl(b)));
+  const cities = [...new Set(m.items.map(i => i.city).filter(Boolean))].sort(COLL.compare);
+  fillSelect($('#h-tier'), [{ v: '', label: 'Alle Stufen' }, ...Object.keys(TIER_CLASS).map(t => ({ v: t, label: t }))], c.tier, FH.tier);
+  fillSelect($('#h-niche'), [{ v: '', label: 'Alle Branchen' }, ...niches.map(n => ({ v: n, label: nl(n) }))], c.niche, FH.niche);
+  fillSelect($('#h-city'), [{ v: '', label: 'Alle Orte' }, ...cities.map(x => ({ v: x, label: x }))], c.city, FH.city);
+  // "Erledigte ausblenden" ist kein Auswahlwert wie die anderen: beide Zahlen zeigen, was die Liste dann enthaelt
+  fillSelect($('#h-done'), [{ v: 'hide', label: 'Erledigte ausblenden' }, { v: 'show', label: 'Erledigte zeigen' }],
+    new Map([['hide', c.done.get('hide') || 0], ['show', c.done.get('show') || 0]]), FH.done);
+}
+const filtersActive = (F, F0) => Object.keys(F0).some(k => F[k] !== F0[k]);
+function cardHtml(i) {
+  const fs = i.findings || [], ph = phones(i.phone), web = safeUrl(i.website);
+  const where = [i.address, i.city].filter(Boolean).join(', ');
+  return `<div class="card" data-id="${esc(i.id)}">
+      <div class="hd"><div><div class="nm">${esc(i.name)}</div>
+        <div class="mt">${esc(where || 'ohne Ort')} · ${esc(nl(i.niche))}${i.score != null ? ` · ${num(i.score)} Punkte` : ''}</div></div>
+        <span class="tag ${TIER_CLASS[i.tier] || ''}">${esc(i.tier)}</span></div>
+      <div class="contact">
+        ${ph.map(p => `<span><span class="k">Tel</span><a href="${esc(telHref(p))}">${esc(fmtPhone(p))}</a></span>`).join('')}
+        ${web ? `<span><span class="k">Web</span><a href="${esc(web)}" target="_blank" rel="noopener noreferrer">${esc(host(web))}</a></span>` : '<span class="muted">keine Website</span>'}
+        ${i.phone_source ? `<span class="muted">${esc(i.phone_source)}</span>` : ''}
+      </div>
+      ${i.opener ? `<div class="opener">${esc(i.opener)}</div>` : ''}
+      <div class="finds">${fs.map((f, k) => `<div class="${k >= 2 ? 'more' : ''}"><b>${esc(f.title)}</b><small>${esc(f.evidence)}</small></div>`).join('')}</div>
+      <div class="row">
+        ${ph[0] ? `<a class="btn call" href="${esc(telHref(ph[0]))}">Anrufen</a>` : ''}
+        ${ph[0] ? '<button type="button" data-act="ct-add" title="In die Anrufliste übernehmen, mit Einstieg und Befunden als Notiz">Zur Anrufliste</button>' : ''}
+        ${i.opener ? '<button type="button" data-act="copy">Einstieg kopieren</button>' : ''}
+        ${D.reports[i.id] ? '<button type="button" data-act="report">Prüfbericht</button>' : ''}
+        ${D.links[i.id] ? '<button type="button" data-act="send">Bericht senden</button>' : ''}
+        ${fs.length > 2 ? `<button type="button" data-act="more" aria-expanded="false">Alle Befunde (${fs.length})</button>` : ''}
+        ${D.sync ? '<button type="button" data-act="res" class="primary" aria-expanded="false">Ergebnis</button>' : ''}
+      </div>
+      ${D.sync ? `<div class="res"><textarea maxlength="${NOTE_MAX}" aria-label="Notiz" placeholder="Notiz (optional), z. B. Rückruf Dienstag, Ansprechpartner"></textarea>
+        <div class="row">
+          <button type="button" class="good" data-r="termin">Termin</button><button type="button" data-r="interesse">Interesse</button>
+          <button type="button" data-r="nicht_erreicht">Nicht erreicht</button><button type="button" class="bad" data-r="kein_interesse">Kein Interesse</button>
+          <button type="button" class="bad" data-r="falsch">Nummer falsch</button><button type="button" data-r="notiz">Nur Notiz</button>
+        </div></div>` : ''}</div>`;
+}
+function drawHeute() {
+  drawHeuteFilters();
+  const list = filteredHeute(), box = $('#h-list'), more = $('#h-more');
+  const total = D.morning.items.length;
+  $('#h-count').textContent = list.length !== total ? `${num(list.length)} von ${num(total)} Leads` : `${num(total)} Leads`;
+  if (!list.length) {
+    box.innerHTML = total ? emptyBox('Nichts gefunden.', 'reset-h') : emptyBox('Gerade ist niemand anrufbar. Der nächste Nachtlauf füllt die Liste wieder.');
+    more.hidden = true; refreshDone(); return;
+  }
+  box.innerHTML = list.slice(0, hShown).map(cardHtml).join('');
+  const rest = list.length - hShown;
+  more.hidden = rest <= 0;
+  more.textContent = `${num(Math.min(60, rest))} weitere zeigen (${num(Math.min(hShown, list.length))} von ${num(list.length)})`;
+  refreshDone();
+}
+let qTimer = null;
+function onFilter(e, F, redraw) {
+  const k = e.target.dataset.f; if (!k) return;
+  F[k] = e.target.value;
+  clearTimeout(qTimer);
+  if (e.target.type === 'search') qTimer = setTimeout(redraw, 120); else redraw();
+}
+$('#t-heute').addEventListener('input', (e) => onFilter(e, FH, () => { hShown = 60; drawHeute(); }));
+$('#t-heute').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !D) return;
+  const act = b.dataset.act;
+  if (act === 'more-cards') { hShown += 60; return drawHeute(); }
+  if (act === 'reset-h') { FH = { ...FH0 }; hShown = 60; return renderHeute(); }
+  if (act === 'csv-heute') return exportHeute();
+  if (act === 'pdf') return openPdf('heute');
+  if (act === 'csv-ct') return exportCallTracker();
+  if (act === 'flush') { toast('Sende...'); return flushOutbox().then(() => toast(SYNC_ERR ? 'Noch nicht gesendet: ' + SYNC_ERR : 'Gesendet', null, 3000)); }
+  if (act === 'data') return openData();
+  const card = b.closest('.card'); if (!card) return;
+  const id = card.dataset.id, it = MORN.get(id); if (!it) return;
+  if (b.dataset.r) return record(it, b.dataset.r);
+  if (act === 'res') {
+    const open = card.classList.toggle('open-res'); b.setAttribute('aria-expanded', open);
+    const ta = card.querySelector('textarea'); if (open && ta) ta.focus();
+    return;
+  }
+  if (act === 'ct-add') return ctAdd(it);
+  if (act === 'copy') return copyText(it.opener, 'Einstieg kopiert');
+  if (act === 'more') { const open = card.querySelector('.finds').classList.toggle('open'); b.setAttribute('aria-expanded', open); b.textContent = open ? 'Weniger Befunde' : `Alle Befunde (${(it.findings || []).length})`; return; }
+  if (act === 'send') return openSend(id);
+  if (act === 'report') return openReport(id);
+});
+function openReport(id) {
+  // Bericht ohne Skripte anzeigen: die Blob-Seite laeuft unter derselben Adresse wie das HQ
+  const csp = `<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'">`;
+  let html = String(D.reports[id] || '');
+  html = /<head[^>]*>/i.test(html) ? html.replace(/<head([^>]*)>/i, `<head$1>${csp}`) : csp + html;
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  window.open(url, '_blank', 'noopener');
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+/* ---------- Export: CSV fuer Excel (UTF-8 mit BOM, Semikolon) ---------- */
+function csvCell(v) {
+  let s = v == null ? '' : String(v);
+  // Kein Excel-Formelstart (Schutz vor Formel-Einschleusung), +49... bleibt Text statt Zahl
+  if (/^[=+\-@\t\r]/.test(s)) s = '\t' + s;
+  return /[";,\n\r\t]/.test(s) || /^\s|\s$/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function downloadFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function downloadCsv(what, header, rows) {
+  if (!rows.length) return toast('Nichts zu exportieren');
+  const text = '\ufeff' + [header, ...rows].map(r => r.map(csvCell).join(';')).join('\r\n') + '\r\n';
+  downloadFile(`akquise-${what}-${localDate()}.csv`, text, 'text/csv;charset=utf-8');
+  toast(`${num(rows.length)} Zeile${rows.length === 1 ? '' : 'n'} exportiert`);
+}
+const pendLabel = (id) => { const p = PENDING.get(id); return p ? RESULT_LABEL[p.result] + (p.note ? ': ' + p.note : '') : ''; };
+function exportHeute() {
+  downloadCsv('heute', ['Name', 'Branche', 'Adresse', 'Ort', 'Telefon', 'Website', 'E-Mail', 'Stufe', 'Punkte', 'Einstieg', 'Befunde', 'Bericht-Link', 'Ergebnis auf diesem Gerät'],
+    filteredHeute().map(i => [i.name, nl(i.niche), i.address, i.city, phones(i.phone).map(fmtPhone).join(', '), i.website, D.mails[i.id] || '',
+      i.tier, i.score, i.opener, (i.findings || []).map(f => f.title).join('; '), D.links[i.id] || '', pendLabel(i.id)]));
+}
+function exportCallTracker() {
+  // Spaltennamen, die der Call Tracker beim CSV-Import erkennt (er liest Komma und Semikolon)
+  const quality = (t) => t === 'Keine eigene Website' ? 'none' : (t === 'Website kaputt' || t === 'Grobe Mängel') ? 'bad' : 'unknown';
+  downloadCsv('calltracker', ['name', 'phone', 'website', 'email', 'address', 'quality', 'note'],
+    filteredHeute().map(i => [i.name, phones(i.phone)[0] || '', i.website || '', D.mails[i.id] || '', [i.address, i.city].filter(Boolean).join(', '),
+      quality(i.tier), [i.opener, (i.findings || []).slice(0, 3).map(f => f.title).join('; ')].filter(Boolean).join(' | ')]));
+}
+function exportLeads() {
+  downloadCsv('leads', ['Name', 'Branche', 'Adresse', 'Ort', 'Telefon', 'Website', 'Status', 'Punkte', 'Hauptbefund', 'Bericht-Link', 'Ergebnis auf diesem Gerät'],
+    sortedLeads().map(l => [l.name, nl(l.niche), l.address, l.city, phones(l.phone).map(fmtPhone).join(', '), l.website, STATUS_DE[l.status] || l.status,
+      l.score, l.top, D.links[l.id] || '', pendLabel(l.id)]));
+}
+function exportDrafts() {
+  downloadCsv('entwuerfe', ['Name', 'Ort', 'Branche', 'Telefon', 'Entwurf', 'Status', 'Gesendet am'],
+    D.drafts.map(d => [d.name, d.city, nl(d.niche), fmtPhone(d.phone), d.url, STATUS_DE[d.status] || d.status || '', d.sent_at ? fmtDate(d.sent_at) : '']));
+}
+
+/* ---------- Ergebnisse auf diesem Geraet: JSON-Export und -Import (Geraetewechsel) ---------- */
+function exportOutbox() {
+  const items = outbox().filter(i => !i.sent);
+  if (!items.length) return toast('Keine offenen Ergebnisse auf diesem Gerät');
+  const doc = { type: 'akquise-hq-ergebnisse', v: 1, exported_at: new Date().toISOString(), stand: D.generated_at, events: items.map(i => i.ev) };
+  downloadFile(`akquise-ergebnisse-${localDate()}.json`, JSON.stringify(doc, null, 1), 'application/json');
+  toast(`${items.length} Ergebnis${items.length === 1 ? '' : 'se'} exportiert`);
+}
+async function importOutbox(file) {
+  if (!file) return;
+  if (file.size > 2000000) return toast('Datei zu groß für eine Ergebnis-Datei', null, 3500);
+  let doc;
+  try { doc = JSON.parse(await file.text()); } catch (_) { return toast('Keine gültige JSON-Datei', null, 3500); }
+  const evs = Array.isArray(doc) ? doc : (doc && doc.type === 'akquise-hq-ergebnisse' && Array.isArray(doc.events)) ? doc.events : null;
+  if (!evs) return toast('Das ist keine Ergebnis-Datei aus dem Akquise-HQ', null, 3500);
+  const have = new Set([...outbox().map(i => i.ev.eid), ...REMOTE.map(e => e.eid)]);
+  const fresh = [], seen = new Set(); let dup = 0, bad = 0;
+  for (const raw of evs) {
+    const ev = cleanEv(raw);
+    if (!ev) { bad++; continue; }
+    if (have.has(ev.eid) || seen.has(ev.eid)) { dup++; continue; }
+    seen.add(ev.eid); fresh.push(ev);
+  }
+  const info = [dup ? `${dup} schon vorhanden` : '', bad ? `${bad} ungültig` : ''].filter(Boolean).join(', ');
+  if (!fresh.length) return toast('Nichts Neues' + (info ? ' (' + info + ')' : ''), null, 3500);
+  const unknown = fresh.filter(e => !LEADS.has(e.lead_id) && !MORN.has(e.lead_id)).length;
+  if (!confirm(`${fresh.length} Ergebnis${fresh.length === 1 ? '' : 'se'} übernehmen und an den Mac senden?` + (info ? `\n(${info}, werden übersprungen)` : '') +
+    (unknown ? `\n${unknown} davon gehören zu Leads, die in diesem Stand fehlen.` : ''))) return;
+  editOutbox(o => o.concat(fresh.map(ev => ({ ev, sendAfter: Date.now(), imported: true }))));
+  refreshDone(); if (SHEET === 'data') openData();
+  toast(`${fresh.length} übernommen` + (info ? ', ' + info : ''), null, 3500);
+  flushOutbox();
+}
+$('#imp-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; importOutbox(f); });
+
+/* ---------- Anrufliste als PDF (Druckansicht im Browser, kein Server) ---------- */
+// Laenge der Vorwahl ohne 0, abgeleitet aus libphonenumber; nicht Gelistetes hat 4 Stellen, 0 = nicht aufteilbar
+const AREA = Object.fromEntries(Object.entries({"0":"10 11 12 14 15 161 164 165 166 167 168 169 182 183 184 185 186 187 188 189 19 700 701 709","3":"13 160 162 163 17 180 181 201 202 203 208 209 211 2120 2121 2122 2123 2124 2125 2126 2127 2128 214 221 228 231 234 241 251 261 271 281 291 331 335 340 341 345 351 355 361 365 371 375 381 385 391 395 421 431 441 451 461 471 481 491 511 521 531 541 551 561 571 581 591 611 621 631 641 651 661 671 681 711 721 731 741 751 761 771 781 791 800 801 811 821 831 841 851 861 871 881 900 901 902 903 904 905 906 911 921 931 941 951 961 971 981 991","2":"30 32 40 69 89","5":"31 3300 3305 3308 3309 3320 3323 3324 3325 3326 3330 3333 3336 3339 3340 3343 3345 3347 3348 3349 3360 3363 3365 3367 3368 3369 3370 3373 3374 3376 3380 3383 3384 3387 3388 3389 3390 3392 3393 3396 3397 3398 3399 3420 3422 3424 3426 3427 3428 3429 3430 3432 3434 3436 3438 3439 3440 3442 3444 3446 3449 3460 3463 3465 3467 3468 3469 3470 3472 3474 3477 3478 3479 348 3490 3492 3495 3497 3498 3499 3500 3502 3503 3505 3506 3507 3508 3509 3520 3524 3526 3527 3530 3532 3534 3536 3538 3539 3540 3543 3545 3547 3548 3549 3560 3565 3566 3567 3568 3569 3570 3572 3575 3577 3579 3580 3582 3584 3587 3589 3590 3593 3595 3597 3598 3599 3600 3602 3604 3607 3608 3609 3620 3625 3626 3627 3630 3633 3637 3638 3639 3640 3642 3645 3646 3648 3649 3660 3662 3664 3665 3666 3667 3668 3669 3670 3673 3674 3676 3678 3680 3684 3687 3688 3689 3690 3692 3694 3696 3697 3698 3699 370 3720 3728 3729 3730 3732 3734 3736 3738 3739 3740 3742 3743 3746 3747 3748 3749 3760 3766 3767 3768 3769 3770 3775 3776 3777 3778 3779 378 379 380 3820 3822 3823 3824 3825 3826 3827 3828 3829 3830 3832 3833 3835 3837 3839 3840 3842 3845 3846 3848 3849 3870 3872 3873 3875 3878 3879 3880 3882 3884 3885 3887 3888 3889 389 3900 3903 3905 3906 3908 3920 3922 3924 3926 3927 3929 3930 3932 3934 3936 3938 3939 3940 3942 3945 3948 3960 3970 3972 3974 3975 3977 3978 3979 3980 3982 3983 3985 3986 3988 3989 3990 3992 3993 3995 3997 3999"}).map(([k, v]) => [k, new Set(v.split(' '))]));
+function areaLen(nat) {
+  for (let i = 1; i <= 5; i++) for (const k in AREA) if (AREA[k].has(nat.slice(0, i))) return +k;
+  return 4;
+}
+// Nationale Schreibweise (05221 21778). Die doppelte 49 (+4949522184445) ist seit 03.12.2026 in der Datenbank
+// bereinigt und beim Import behoben; taucht das Muster trotzdem auf, wird es nur markiert, nicht umgeschrieben.
+function natPhone(raw) {
+  const s = String(raw || '').trim();
+  let d = s.replace(/[^\d+]/g, ''), fixed = false;
+  if (d.startsWith('0049')) d = '+49' + d.slice(4);
+  const suspect = /^\+4949(5\d{6,10}|1[5-7]\d{8,9})$/.test(d);
+  const nat = d.startsWith('+49') ? d.slice(3) : (d.startsWith('0') && !d.startsWith('00')) ? d.slice(1) : null;
+  if (nat == null || !/^[1-9]\d{5,11}$/.test(nat)) return { text: s, fixed, check: !!s && !/^\+(?!49)/.test(s) };
+  if (suspect) return { text: '0' + nat, fixed, check: true };
+  const n = areaLen(nat);
+  const k = n || (/^1[67]/.test(nat) ? 3 : 4);   // ohne Regel (z. B. 01590...): Handy-Vorwahl abtrennen
+  return { text: '0' + nat.slice(0, k) + ' ' + nat.slice(k), fixed, check: false };
+}
+// Befunde in einfachen Worten, wie auf der Blumenladen-Liste
+function plainFinding(f) {
+  const t = String(f.title || ''), n1 = (t.match(/\d[\d.,]*/) || [''])[0];
+  switch (f.code) {
+    case 'no_https': return 'Browser zeigt "Nicht sicher"';
+    case 'no_https_redirect': return 'Leitet nicht auf die sichere Adresse weiter';
+    case 'no_viewport': return 'Nicht fürs Handy eingerichtet';
+    case 'no_datenschutz': return 'Keine Datenschutzerklärung verlinkt';
+    case 'no_impressum': return 'Kein Impressum auf der Startseite verlinkt';
+    case 'google_fonts': return 'Lädt Google-Schriften von Google-Servern';
+    case 'no_tel_link': return 'Telefonnummer am Handy nicht antippbar';
+    case 'heavy_images': { const mb = Math.round(parseFloat(n1.replace(',', '.'))); return mb ? `Startseite lädt ${mb} MB Bilder, langsam am Handy` : 'Startseite lädt sehr große Bilder, langsam am Handy'; }
+    case 'copyright_old': { const y = (t.match(/(19|20)\d\d/) || [''])[0]; return y ? `Unten steht noch © ${y}` : 'Unten steht ein altes Jahr'; }
+    case 'flash': return 'Nutzt noch Flash, das zeigt kein Browser mehr an';
+    case 'cms_old': { const y = (t.match(/Stand ((19|20)\d\d)/) || [])[1]; return y ? `Veraltete Technik, Stand ${y}` : 'Veraltete Technik, lange ohne Updates'; }
+    case 'parked': return 'Statt Website nur eine Platzhalterseite';
+    case 'cert_invalid': return 'Sicherheitszertifikat ungültig, Browser warnt';
+    case 'cert_expiring': return t.replace(/^Zertifikat/, 'Sicherheitszertifikat');
+    case 'variant_broken': return 'Adresse geht nur in einer Schreibweise (mit oder ohne www)';
+    case 'mixed_content': return 'Teile der Seite laden unverschlüsselt';
+    case 'slow': return 'Seite antwortet langsam' + (n1 ? ` (${n1} s)` : '');
+    case 'error_status': return 'Startseite zeigt eine Fehlermeldung';
+    case 'domain_dead': return 'Website-Adresse funktioniert nicht mehr';
+    case 'unreachable': return 'Website nicht erreichbar';
+    case 'dead_link': return 'Hinterlegter Link führt ins Leere';
+    case 'frames': return 'Veraltete Bauweise mit Frames';
+    case 'empty_page': return 'Startseite ist leer';
+    case 'no_own_domain': return 'Keine eigene Adresse, ' + t.replace(/^Keine eigene Domain, Seite /, '');
+    default: return t;
+  }
+}
+const PDF_HINT = 'Ablauf und Einwände stehen auf dem Spickzettel. Zuerst nach dem Inhaber fragen und den Namen notieren. Den blauen Satz für Schritt 3 („Grund“) frei sagen, nicht ablesen.';
+let PDF = null;
+function clPdfItem(r) {
+  const id = r.id && (MORN.has(r.id) || LEADS.has(r.id)) ? r.id : r.k;
+  return { id, name: r.name, phone: r.phone, address: r.addr, city: '', website: r.web, top: '' };
+}
+function openPdf(src) {
+  if (!D) return;
+  const all = src === 'leads' ? sortedLeads() : src === 'liste' ? clFiltered().map(clPdfItem) : filteredHeute(), list = all.filter(x => phones(x.phone).length);
+  if (!list.length) return toast(LL('Keine Einträge mit Telefonnummer in der Auswahl', 'No businesses with a phone number in this selection'));
+  const niche = src === 'heute' ? FH.niche : src === 'liste' ? FC.niche : '';
+  const title = store.get('akq-pdf-title-' + (niche || 'x')) || (niche ? nlx(niche) : LL('Anrufliste', 'Call list'));
+  const noPhone = all.length - list.length, macCopy = !TEAMM && D.sync;
+  PDF = { src, list, niche };
+  openSheet('pdf', `<button type="button" class="x" data-s="close" title="${LL('Schließen', 'Close')}" aria-label="${LL('Schließen', 'Close')}">×</button>
+    <h3>${LL('Anrufliste als PDF', 'Call sheet as PDF')}</h3>
+    <div class="hint">${LL(`${num(list.length)} Firmen mit Telefonnummer in der aktuellen Auswahl${noPhone ? `, ${num(noPhone)} ohne Nummer bleiben weg` : ''}. Reihenfolge wie angezeigt, 5 Firmen pro Seite.`,
+      `${num(list.length)} businesses with a phone number in the current selection${noPhone ? `, ${num(noPhone)} without a number are left out` : ''}. Same order as the list, 5 businesses per page.`)}</div>
+    <h4>${LL('Wie viele Einträge', 'How many')}</h4>
+    <div class="pdf-n">
+      <input type="number" id="pdf-n" min="1" max="${list.length}" value="${Math.min(10, list.length)}" inputmode="numeric" aria-label="${LL('Anzahl Einträge', 'Number of businesses')}" data-autofocus>
+      ${[5, 10, 20, 50].filter(x => x < list.length).map(x => `<button type="button" data-s="n" data-n="${x}">${x}</button>`).join('')}
+      <button type="button" data-s="n" data-n="${list.length}">${LL('Alle', 'All')} (${num(list.length)})</button>
+    </div>
+    <h4>${LL('Ab Eintrag', 'Starting at')}</h4>
+    <div class="pdf-n"><input type="number" id="pdf-from" min="1" max="${list.length}" value="1" inputmode="numeric" aria-label="${LL('Ab Eintrag', 'Starting at')}">
+      <span class="hint" id="pdf-range"></span></div>
+    <h4>${LL('Titel', 'Title')}</h4>
+    <input type="text" id="pdf-title" value="${esc(title)}" maxlength="60" aria-label="${LL('Titel', 'Title')}" placeholder="${LL('z. B. Blumenläden', 'e.g. Plumbers Brisbane')}">
+    <h4>${LL('Hinweis oben', 'Note at the top')}</h4>
+    <textarea id="pdf-hint" maxlength="600" aria-label="${LL('Hinweis oben', 'Note at the top')}" style="min-height:90px">${esc(store.get(TEAMM ? 'akq-pdf-hint-en' : 'akq-pdf-hint') ?? (TEAMM ? PDF_HINT_EN : PDF_HINT))}</textarea>
+    <div class="row" style="margin-top:12px"><button type="button" class="primary" data-s="make">${LL('PDF erstellen', 'Create PDF')}</button></div>
+    <div class="hint">${LL('Es öffnet sich die Druckansicht. Chrome: Ziel „Als PDF speichern“. Safari: unten links „PDF“, dann „Als PDF sichern“. iPad: im Druckfenster auf Teilen tippen und „In Dateien sichern“.',
+      'A print preview opens. Chrome: Destination "Save as PDF", then Save. Safari: click PDF at the bottom left, then Save as PDF.')}${macCopy ? ' Eine Kopie legt der Mac von selbst im Ordner „Anrufliste“ ab, sofern alle Einträge aus dem Scan oder der Datenbank stammen.' : ''}</div>`);
+  $('#pdf-n').addEventListener('input', pdfRange); $('#pdf-from').addEventListener('input', pdfRange); pdfRange();
+}
+const PDF_HINT_EN = 'Ask for the owner first and write down their name. Openers and answers to objections are in your call script.';
+function pdfPick() {
+  const L = PDF.list.length;
+  const from = Math.max(1, Math.min(L, parseInt($('#pdf-from').value, 10) || 1));
+  const n = Math.max(1, Math.min(L - from + 1, parseInt($('#pdf-n').value, 10) || 1));
+  return { from, n };
+}
+function pdfRange() {
+  const { from, n } = pdfPick();
+  $('#pdf-range').textContent = LL(`Firma ${num(from)} bis ${num(from + n - 1)} von ${num(PDF.list.length)}`, `Business ${num(from)} to ${num(from + n - 1)} of ${num(PDF.list.length)}`);
+}
+function onPdfSheet(s, b) {
+  if (s === 'n') { $('#pdf-n').value = b.dataset.n; return pdfRange(); }
+  if (s !== 'make') return;
+  const { from, n } = pdfPick();
+  const title = $('#pdf-title').value.trim() || LL('Anrufliste', 'Call list'), hint = $('#pdf-hint').value.trim();
+  store.set(TEAMM ? 'akq-pdf-hint-en' : 'akq-pdf-hint', hint);
+  if (PDF.niche) store.set('akq-pdf-title-' + PDF.niche, title);
+  const w = window.open('', '_blank');
+  if (!w) return toast(LL('Das neue Fenster wurde blockiert. Bitte Pop-ups für diese Seite erlauben.', 'The new window was blocked. Please allow pop-ups for this site.'), null, 4000);
+  const items = PDF.list.slice(from - 1, from - 1 + n);
+  // Kopie fuer Justins Mac nur, wenn der Mac jeden Eintrag kennt (Scan oder Datenbank); Bianca druckt nur im Browser
+  const mac = !TEAMM && !!D.sync && items.every(x => MORN.has(x.id) || LEADS.has(x.id));
+  const job = mac ? pdfJob({ src: PDF.src, title, hint, from, ids: items.map(x => x.id) }) : null;
+  w.document.open(); w.document.write(pdfHtml(title, hint, items, from, job ? job.day : undefined, mac, TEAMM ? 'en' : 'de')); w.document.close();
+  // Der Button "In Zwischenablage legen" im neuen Fenster ruft das hier auf (gleiche Herkunft)
+  if (job) try { w.__pdfClip = () => pdfClip(job, w); } catch (_) {}
+  store.set('akq-pdf-made', String(Date.now()));
+  closeSheet();
+  if (job) pdfToMac(job);
+}
+/* Kopie fuer den Mac: Auswahl (IDs in Reihenfolge, Titel, Hinweis) geht verschluesselt ueber den Eingang,
+   der Mac baut daraus mit pdfHtml dasselbe PDF und legt es unter "6 Akquise/Anrufliste" ab.
+   Ein Eintrag im Eingang darf hoechstens 4096 Zeichen haben, lange Listen gehen deshalb in mehreren Teilen. */
+const PDF_OUT = 'akq-pdf-out', PDF_PART_MAX = 2700;
+function pdfFilterDesc(src) {
+  const Q = src === 'leads' ? FL : FH, out = [];
+  if (src === 'liste') { if (FC.src) out.push(FC.src === 'auto' ? 'Automatischer Scan' : 'Manuelle Suche'); if (FC.niche && FC.niche !== '-') out.push(nl(FC.niche)); if (FC.place && FC.place !== '-') out.push(FC.place); if (FC.q) out.push('Suche „' + String(FC.q).trim().slice(0, 40) + '“'); return out.join(', '); }
+  if (src === 'heute') { if (FH.niche) out.push(nl(FH.niche)); if (FH.city) out.push(FH.city); if (FH.tier) out.push(FH.tier); }
+  else { if (FL.status) out.push(STATUS_DE[FL.status] || FL.status); if (FL.web) out.push(FL.web === 'yes' ? 'mit Website' : 'ohne Website'); }
+  if (Q.q) out.push('Suche „' + String(Q.q).trim().slice(0, 40) + '“');
+  return out.join(', ');
+}
+const pdfJid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function pdfJob(j) {
+  return { kind: 'pdf', job: pdfJid(), at: new Date().toISOString().slice(0, 19) + '+00:00', src: j.src, title: j.title, hint: j.hint, from: j.from,
+    total: j.ids.length, city: j.src === 'heute' ? FH.city : j.src === 'liste' ? (FC.place && FC.place !== '-' ? FC.place : '') : '', filter: pdfFilterDesc(j.src),
+    day: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }), ids: j.ids };
+}
+/* "In Zwischenablage legen": ist dieser Mac selbst erreichbar (HQ auf dem Mac offen), legt er das PDF sofort ab.
+   Sonst (Tablet, iPad) geht der Auftrag ueber den Eingang, der Mac legt es beim naechsten Abruf in seine Zwischenablage.
+   Der Mac baut kein zweites PDF, wenn dieselbe Liste schon im Ordner liegt. */
+const PDF_LOCAL = 'http://localhost:5031';
+async function pdfClip(job, w) {
+  const get = (url, opts, ms) => {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+    const f = w && !w.closed && w.fetch ? w.fetch.bind(w) : fetch;   // Anfrage aus dem PDF-Fenster, dort erscheint auch eine Chrome-Rueckfrage
+    return f(url, { ...opts, signal: ctl.signal }).finally(() => clearTimeout(t));
+  };
+  // Nur auf einem echten Mac versuchen (iPad meldet sich auch als Mac, hat aber Touch). Chrome fragt beim ersten Mal
+  // nach "Lokales Netzwerk": solange die Frage offen ist, wartet der Button, danach geht es ohne Rueckfrage.
+  const onMac = /Mac/.test(navigator.platform || '') && (navigator.maxTouchPoints || 0) < 2;
+  let local = false, perm = '';
+  if (onMac) {
+    try { perm = (await navigator.permissions.query({ name: 'local-network-access' })).state; } catch (_) {}
+    if (perm !== 'denied') try { local = (await get(PDF_LOCAL + '/ping', { cache: 'no-store' }, perm === 'prompt' ? 60000 : 3000)).ok; } catch (_) {}
+  }
+  if (local) {
+    try {
+      const r = await get(PDF_LOCAL + '/pdf-clip', { method: 'POST', headers: { 'Authorization': 'Bearer ' + D.sync.token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...job, clip: true }) }, 90000);
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) return { ok: true, msg: 'In Zwischenablage', note: '⌘V fügt die Datei in WhatsApp, Mail oder Finder ein' };
+      return { ok: false, msg: j.error || 'Mac antwortet mit Fehler ' + r.status };
+    } catch (_) { return { ok: false, msg: 'Der Mac hat nicht rechtzeitig geantwortet' }; }
+  }
+  if (!D || !D.sync) return { ok: false, msg: 'Kein Weg zum Mac eingerichtet' };
+  const ok = await pdfToMac({ ...job, job: pdfJid(), at: new Date().toISOString().slice(0, 19) + '+00:00', clip: true }, true);
+  const why = !onMac ? 'Kein Mac hier' : perm === 'denied' ? 'Chrome lässt die Seite nicht an den Mac (Website-Einstellungen, Lokales Netzwerk)' : 'Der Mac antwortet hier nicht direkt';
+  return ok ? { ok: true, msg: 'Geht an den Mac', note: why + '. Der Mac legt es beim nächsten Abruf (spätestens nach etwa 11 Minuten) in seine Zwischenablage.' }
+    : { ok: false, msg: 'Eingang gerade nicht erreichbar', note: 'Wird automatisch nachgesendet, der Mac legt es danach in seine Zwischenablage.' };
+}
+function pdfToMac(job, quiet) {
+  if (!D || !D.sync) return Promise.resolve(false);
+  const { ids: _ids, ...meta } = job, jid = job.job, at = job.at;
+  const size = (o) => new TextEncoder().encode(JSON.stringify(o)).length;
+  const parts = []; let cur = { ...meta, part: 0, ids: [] };
+  for (const id of _ids) {
+    cur.ids.push(id);
+    if (size(cur) > PDF_PART_MAX && cur.ids.length > 1) { cur.ids.pop(); parts.push(cur); cur = { kind: 'pdf', job: jid, at, part: parts.length, ids: [id] }; }
+  }
+  parts.push(cur);
+  const evs = parts.map(p => ({ ...p, parts: parts.length, eid: (jid + '-p' + p.part).slice(0, 40) }));
+  let o; try { o = JSON.parse(store.get(PDF_OUT) || '[]'); } catch (_) { o = []; }
+  if (!Array.isArray(o)) o = [];
+  if (!store.set(PDF_OUT, JSON.stringify(o.concat(evs)))) { toast('Kopie für den Mac konnte auf diesem Gerät nicht gespeichert werden', null, 4000); return Promise.resolve(false); }
+  return pdfFlush().then(ok => { if (!quiet) toast(ok ? 'Kopie geht an den Mac (Ordner Anrufliste)' : 'Kopie für den Mac wird nachgesendet, sobald der Eingang erreichbar ist', null, 3500); return ok; });
+}
+let PDF_FLUSHING = null;
+function pdfFlush() {
+  if (!D || !D.sync) return Promise.resolve(false);
+  if (PDF_FLUSHING) return PDF_FLUSHING;
+  PDF_FLUSHING = (async () => {
+    let o; try { o = JSON.parse(store.get(PDF_OUT) || '[]'); } catch (_) { o = []; }
+    if (!Array.isArray(o)) o = [];
+    let ok = true;
+    while (o.length) {
+      const res = await postEvent(o[0]);
+      if (!res.ok && !res.fatal) { ok = false; break; }
+      o.shift(); store.set(PDF_OUT, JSON.stringify(o));
+    }
+    return ok;
+  })().finally(() => { PDF_FLUSHING = null; });
+  return PDF_FLUSHING;
+}
+function pdfCard(x, k, en) {
+  const m = MORN.get(x.id) || null, web = safeUrl(x.website);
+  const fs = m ? (m.findings || []).filter(f => f.code !== 'no_website' && !(f.points <= 0)) : [];
+  let bullets = fs.map(plainFinding).filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 4);
+  if (!m && x.top && x.top !== 'Keine eigene Website') bullets = [x.top];
+  const P = en ? { text: phones(x.phone)[0] || '', fixed: false, check: false } : natPhone(phones(x.phone)[0]);
+  const tag = P.fixed ? `<span class=fx>${en ? 'number corrected' : 'Nr. korrigiert'}</span>` : P.check ? `<span class=fx>${en ? 'check number' : 'Nr. prüfen'}</span>` : '';
+  const where = [x.address, x.city].filter(Boolean).join(', ');
+  return `<div class=c><div class=h><span class=nr>${k}</span><b>${esc(x.name)}</b><span class=t>${tag}${esc(P.text)}</span></div>
+<div class=m><div class=ad><span>${esc(where || (en ? 'no address' : 'ohne Adresse'))}</span>${web ? `<span class=w>${esc(host(web).replace(/\/.*$/, ''))}</span>` : `<span class=nw>${en ? 'No website of their own' : 'Keine eigene Website'}</span>`}</div><ul>${bullets.map(v => `<li>${esc(v)}</li>`).join('')}</ul></div>
+${m && m.opener ? `<q>${esc(m.opener)}</q>` : ''}
+<div class=f>${en ? '<span>☐ Meeting</span><span>☐ Callback</span><span>☐ Voicemail</span><span>☐ No</span><span>☐ No answer</span><span class=line>Contact / note:</span>'
+  : '<span>☐ Termin</span><span>☐ Rückruf</span><span>☐ Mailbox</span><span>☐ Nein</span><span>☐ nicht erreicht</span><span class=line>Ansprechpartner / Notiz:</span>'}</div></div>`;
+}
+// Fest 5 Karten pro A4-Seite: jede Seite ist ein Block fester Hoehe mit 5 gleich hohen Plaetzen
+// (auf der letzten Seite unsichtbare Platzhalter), Inhalte werden gekuerzt statt umzubrechen.
+// 268 mm statt der vollen 277 mm lassen Luft, falls ein Browser (iPad) groessere Raender druckt.
+function pdfHtml(title, hint, items, from, day, clip, lang) {
+  const en = lang === 'en';
+  const today = day || new Date().toLocaleDateString(en ? 'en-AU' : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const suf = en ? 'Call-sheet' : 'Anrufliste', fname = (/^(call list|anrufliste)$/i.test(title.trim()) ? suf : title + '-' + suf).replace(/[\\/:*?"<>|]+/g, ' ').trim().replace(/\s+/g, '-');
+  const pages = Math.max(1, Math.ceil(items.length / 5));
+  const head = `<div class=hd><h1>${esc(title)}: ${items.length} ${en ? (items.length === 1 ? 'call' : 'calls') : 'Anruf' + (items.length === 1 ? '' : 'e')} <small>Westfalen Media · ${en ? '' : 'Stand '}${today}</small></h1>
+${hint ? `<p class=lead>${esc(hint)}</p>` : ''}</div>`;
+  let body = '';
+  for (let pg = 0; pg < pages; pg++) {
+    const chunk = items.slice(pg * 5, pg * 5 + 5).map((x, i) => pdfCard(x, from + pg * 5 + i, en));
+    while (chunk.length < 5) chunk.push('<div class="c ghost"></div>');
+    body += `<section class=pg>${pg === 0 ? head : ''}${chunk.join('')}</section>`;
+  }
+  return `<!doctype html><html lang=${en ? 'en' : 'de'}><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>${esc(fname)}</title><style>@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap');
+@page{size:A4;margin:10mm 11mm}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:'Inter Tight',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#111318;font-size:9.3pt;line-height:1.32}
+.pg{height:268mm;display:flex;flex-direction:column;gap:2.6mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+.pg+.pg{break-before:page;page-break-before:always}
+.hd{flex:none}
+h1{font-size:14pt;letter-spacing:-.03em;padding-bottom:1.4mm;border-bottom:1mm solid;border-image:linear-gradient(90deg,#2a4bff 0 30%,#111318 75%) 1;display:flex;justify-content:space-between;align-items:baseline;gap:4mm}
+h1 small{font-size:8.2pt;font-weight:500;color:#3c4150;white-space:nowrap}
+.lead{margin-top:1.6mm;font-size:8.6pt;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border:.25mm solid #d6d9e0;border-radius:1mm;padding:2.2mm 2.8mm;overflow:hidden}
+.ghost{visibility:hidden}
+.h{display:flex;align-items:baseline;gap:2mm;font-size:10.6pt;flex:none;min-width:0}
+.h b{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nr{background:#2a4bff;color:#fff;font-weight:700;border-radius:.6mm;padding:0 1.4mm;font-size:9pt;flex:none}
+.t{margin-left:auto;font-weight:700;font-size:11pt;letter-spacing:.01em;white-space:nowrap;flex:none}
+.fx{font-size:7.4pt;font-weight:600;color:#b45309;border:.25mm solid #f0c28a;border-radius:.6mm;padding:0 1mm;margin-right:1.6mm;letter-spacing:0}
+.m{flex:1 1 auto;min-height:2.8em;overflow:hidden;display:grid;grid-template-columns:62mm minmax(0,1fr);align-content:start;gap:3mm;margin:1.2mm 0}
+.ad{min-width:0}.ad span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w{color:#2a4bff}.nw{color:#3c4150}
+ul{padding-left:3.5mm;min-width:0}li{margin:.2mm 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+q{flex:none;quotes:none;background:#eef1ff;border-left:.8mm solid #2a4bff;padding:1mm 2mm;border-radius:.6mm;font-size:8.9pt;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.f{flex:none;display:flex;flex-wrap:wrap;gap:3.5mm;margin-top:1.6mm;font-size:8.4pt;color:#3c4150}
+.line{flex:1 1 100%;border-bottom:.25mm solid #b9bdc8;padding-bottom:3.5mm}
+.bar{position:sticky;top:0;z-index:1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin:-12px -12px 12px;background:#f4f5f8;border-bottom:1px solid #d6d9e0;font-size:13px}
+.bar button{font:inherit;font-weight:600;padding:9px 16px;border-radius:7px;border:1px solid #2a4bff;background:#2a4bff;color:#fff;cursor:pointer}
+.bar span{color:#3c4150}.bar button.sec{background:#fff;color:#2a4bff}.bar button:disabled{opacity:.6;cursor:default}.bar .ok{color:#0a7a3d;font-weight:600}.bar .bad{color:#b42318;font-weight:600}
+@media screen{body{max-width:190mm;margin:0 auto;padding:12px;background:#e9ebf0}.pg{background:#fff;padding:4mm;height:276mm;margin-bottom:6mm;box-shadow:0 1px 4px rgba(0,0,0,.15)}}
+@media print{.bar{display:none}}</style><body>
+<div class=bar><button type=button onclick="print()">${en ? 'Print / Save as PDF' : 'Drucken / Als PDF sichern'}</button>${clip ? '<button type=button class=sec id=clipb onclick="clipPdf(this)">In Zwischenablage legen</button>' : ''}<span id=clipmsg>${en ? `${items.length} businesses on ${pages} page${pages === 1 ? '' : 's'}` : `${items.length} Firmen auf ${pages} Seite${pages === 1 ? '' : 'n'}`}</span></div>
+${body}
+<script>
+// Maengel, die nicht ganz in die Karte passen, weglassen statt halb abgeschnitten zeigen
+function clipPdf(b) {
+  const m = document.getElementById('clipmsg'), say = (t, cls) => { m.textContent = t; m.className = cls || ''; };
+  let p; try { p = window.__pdfClip && window.__pdfClip(); } catch (_) { p = null; }
+  if (!p) return say('Das HQ-Fenster ist zu oder neu geladen. Bitte das PDF im HQ neu erstellen.', 'bad');
+  b.disabled = true; b.textContent = 'Wird abgelegt...'; say('');
+  Promise.resolve(p).then(r => { b.textContent = r.msg; say(r.note || '', r.ok ? 'ok' : 'bad'); if (!r.ok) setTimeout(() => { b.disabled = false; b.textContent = 'Nochmal versuchen'; }, 1500); },
+    () => { b.disabled = false; b.textContent = 'Nochmal versuchen'; say('Ablegen ging nicht', 'bad'); });
+}
+function fit() { document.querySelectorAll('.m').forEach(m => { const b = m.getBoundingClientRect().bottom; [...m.querySelectorAll('li')].forEach(li => { if (li.getBoundingClientRect().bottom > b + 1) li.remove(); }); }); }
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fit(); setTimeout(() => print(), 400); });
+<\/script></body></html>`;
+}
+/* ---------- Fenster (Bericht senden, Daten) ---------- */
+let SHEET = null, SHEET_FOCUS = null, SEND = null;
+function openSheet(kind, html) {
+  if (!SHEET) SHEET_FOCUS = document.activeElement;
+  SHEET = kind;
+  $('#sheet').innerHTML = html;
+  $('#sheet-bg').classList.add('show'); document.body.classList.add('noscroll');
+  const f = $('#sheet [data-autofocus]') || $('#sheet button.x'); if (f) f.focus({ preventScroll: true });
+}
+function closeSheet() {
+  $('#sheet-bg').classList.remove('show'); document.body.classList.remove('noscroll');
+  SHEET = null; SEND = null;
+  if (SHEET_FOCUS && document.contains(SHEET_FOCUS)) SHEET_FOCUS.focus({ preventScroll: true });
+  SHEET_FOCUS = null;
+}
+
+/* Bericht senden: Link + fertiger Text, verschickt wird von Hand */
+const SENDER = { name: 'Justin Karahan', brand: 'Westfalen Media', phone: '0176 31614251', web: 'westfalen-media.de' };
+function leadInfo(id) {
+  const m = MORN.get(id), l = LEADS.get(id) || {};
+  const src = m || l;
+  return { id, name: src.name || '', phone: phones(src.phone)[0] || '', link: safeUrl(D.links[id]), mail: D.mails[id] || '',
+    top: m ? ((m.findings || [])[0] || {}).title || '' : l.top || '' };
+}
+function sendTexts(x) {
+  const top = x.top ? ` Am wichtigsten ist der Punkt „${x.top}“.` : '';
+  const core = `Jeder Punkt steht mit Messwert drin und lässt sich selbst nachprüfen.${top} Referenzen von bisherigen Kunden zeige ich Ihnen gern, aktuell ein Auktionshaus und eine Tanzschule. Wenn Sie möchten, behebe ich die Punkte, und Sie zahlen erst, wenn Ihnen das Ergebnis gefällt.`;
+  return {
+    wa: `Guten Tag, hier ist ${SENDER.name} von ${SENDER.brand}, danke für das Gespräch eben. Wie besprochen der Website-Check für ${x.name}:\n${x.link}\n\n${core}`,
+    subject: `Website-Check für ${x.name}`,
+    mail: `Guten Tag,\n\nvielen Dank für das Gespräch eben. Wie besprochen schicke ich Ihnen den Website-Check für ${x.name}:\n${x.link}\n\n${core}\n\nViele Grüße\n${SENDER.name}\n${SENDER.brand} · ${SENDER.phone}\n${SENDER.web}`,
+  };
+}
+// wa.me geht nur mit Handynummern (+49 15x, 16x, 17x)
+const waNumber = (p) => { const d = String(p || '').replace(/[^0-9+]/g, '').replace(/^\+/, '').replace(/^00/, '').replace(/^0/, '49'); return /^491[567]\d{7,10}$/.test(d) ? d : ''; };
+function openSend(id) {
+  const x = leadInfo(id); if (!x.link) return toast('Für diesen Lead gibt es keinen Bericht');
+  SEND = { x, t: sendTexts(x), mode: 'wa' };
+  const wa = waNumber(x.phone);
+  openSheet('send', `<button type="button" class="x" data-s="close" title="Schließen" aria-label="Schließen">×</button>
+    <h3>Bericht senden: ${esc(x.name)}</h3>
+    <div class="hint">Der Link bleibt für diesen Betrieb gleich und zeigt immer den neuesten Bericht. Verschickt wird von Hand.</div>
+    <div class="lnk"><input type="text" readonly value="${esc(x.link)}" aria-label="Bericht-Link"><button type="button" data-s="copy-link" data-autofocus>Kopieren</button><a class="btn" style="padding:6px 11px" href="${esc(x.link)}" target="_blank" rel="noopener">Ansehen</a></div>
+    <div class="seg"><button type="button" data-s="mode-wa" class="on" aria-pressed="true">WhatsApp</button><button type="button" data-s="mode-mail" aria-pressed="false">E-Mail</button></div>
+    <input type="email" class="subj" id="s-to" value="${esc(x.mail)}" placeholder="Empfänger, keine Adresse bekannt" aria-label="Empfänger" hidden>
+    <input type="text" class="subj" id="s-subj" value="${esc(SEND.t.subject)}" aria-label="Betreff" hidden>
+    <textarea id="s-text" aria-label="Nachricht">${esc(SEND.t.wa)}</textarea>
+    <div class="row">
+      <button type="button" class="primary" data-s="copy-text">Text kopieren</button>
+      ${wa ? '<button type="button" data-s="open-wa" id="s-open-wa">In WhatsApp öffnen</button>' : '<span class="muted" id="s-open-wa" style="align-self:center;font-size:12.5px">Festnetznummer, kein WhatsApp</span>'}
+      <button type="button" data-s="open-mail" id="s-open-mail" hidden>Mail öffnen</button>
+      ${D.sync ? '<button type="button" data-s="noted">Als geschickt notieren</button>' : ''}
+    </div>`);
+}
+function onSendSheet(s, b) {
+  const ta = $('#s-text');
+  if (s === 'copy-link') return copyText(SEND.x.link, 'Link kopiert');
+  if (s === 'copy-text') return copyText(ta.value, 'Text kopiert');
+  if (s === 'mode-wa' || s === 'mode-mail') {
+    SEND.t[SEND.mode] = ta.value; // eigene Aenderungen bleiben beim Umschalten erhalten
+    SEND.mode = s === 'mode-wa' ? 'wa' : 'mail';
+    b.parentNode.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    ta.value = SEND.mode === 'wa' ? SEND.t.wa : SEND.t.mail;
+    $('#s-subj').hidden = $('#s-to').hidden = SEND.mode !== 'mail';
+    $('#s-open-wa').hidden = SEND.mode !== 'wa'; $('#s-open-mail').hidden = SEND.mode !== 'mail';
+    return;
+  }
+  if (s === 'open-wa') return window.open('https://wa.me/' + waNumber(SEND.x.phone) + '?text=' + encodeURIComponent(ta.value), '_blank', 'noopener');
+  if (s === 'open-mail') { const to = $('#s-to').value.trim(); location.href = 'mailto:' + (/^[^\s@?&#]+@[^\s@?&#]+$/.test(to) ? to : '') + '?subject=' + encodeURIComponent($('#s-subj').value) + '&body=' + encodeURIComponent(ta.value); return; }
+  if (s === 'noted') { const x = SEND.x; closeSheet(); record({ id: x.id, name: x.name }, 'notiz', 'Bericht-Link geschickt'); }
+}
+
+/* Daten: Exporte, Import, Ergebnisse auf diesem Geraet */
+function openData() {
+  const o = outbox(), open = o.filter(i => !i.sent);
+  const nH = filteredHeute().length, nL = sortedLeads().length;
+  const row = (i) => `<div><span><b>${esc(i.ev.name || i.ev.lead_id)}</b> · ${esc(RESULT_LABEL[i.ev.result])}${i.ev.note ? ': ' + esc(i.ev.note) : ''}<br>
+      <span class="muted">${esc(fmtDate(i.ev.at))} · ${i.failed ? '<span class="bad">abgelehnt</span>' : (i.sendAfter || 0) > Date.now() ? 'wird gleich gesendet' : 'wartet auf Versand'}</span></span>
+      <button type="button" class="mini" data-s="drop" data-eid="${esc(i.ev.eid)}">Verwerfen</button></div>`;
+  openSheet('data', `<button type="button" class="x" data-s="close" title="Schließen" aria-label="Schließen">×</button>
+    <h3>Daten</h3>
+    <div class="hint">Exporte enthalten Namen und Telefonnummern im Klartext. Nur auf eigenen Geräten speichern.</div>
+    <h4>Listen als CSV</h4>
+    <div class="hint">UTF-8 mit Semikolon, öffnet sich direkt in Excel. Es gelten die Filter der Tabs.</div>
+    <div class="row">
+      <button type="button" data-s="x-heute" data-autofocus>Morgenliste (${num(nH)})</button>
+      <button type="button" data-s="x-ct">Für Call Tracker (${num(nH)})</button>
+      <button type="button" data-s="x-leads">Alle Leads (${num(nL)})</button>
+      <button type="button" data-s="x-drafts"${D.drafts.length ? '' : ' disabled'}>Entwürfe (${num(D.drafts.length)})</button>
+    </div>
+    <h4>Ergebnisse auf diesem Gerät</h4>
+    <div class="hint">${open.length ? `${open.length} noch nicht beim Mac.` : 'Alles beim Mac angekommen.'} Für einen Gerätewechsel hier als Datei sichern und auf dem neuen Gerät importieren. Doppelte werden dabei übersprungen.</div>
+    ${open.length ? `<div class="olist">${open.map(row).join('')}</div>` : ''}
+    <div class="row">
+      <button type="button" data-s="o-export"${open.length ? '' : ' disabled'}>Als JSON sichern</button>
+      <button type="button" data-s="o-import">JSON importieren</button>
+      ${D.sync && open.some(i => !i.failed) ? '<button type="button" data-s="o-flush">Jetzt senden</button>' : ''}
+    </div>`);
+}
+function onDataSheet(s, b) {
+  if (s === 'x-heute') return exportHeute();
+  if (s === 'x-ct') return exportCallTracker();
+  if (s === 'x-leads') return exportLeads();
+  if (s === 'x-drafts') return exportDrafts();
+  if (s === 'o-export') return exportOutbox();
+  if (s === 'o-import') return $('#imp-file').click();
+  if (s === 'o-flush') return flushOutbox().then(() => { openData(); toast(SYNC_ERR ? 'Noch nicht gesendet: ' + SYNC_ERR : 'Gesendet', null, 3000); });
+  if (s === 'drop') {
+    const it = outbox().find(i => i.ev.eid === b.dataset.eid); if (!it) return openData();
+    if (!confirm(`Ergebnis „${RESULT_LABEL[it.ev.result]}“ für ${it.ev.name || it.ev.lead_id} verwerfen? Es geht dann nicht an den Mac.`)) return;
+    editOutbox(o => o.filter(i => i.ev.eid !== it.ev.eid));
+    refreshDone(); openData(); toast('Verworfen');
+  }
+}
+$('#b-data').addEventListener('click', () => { if (TEAMM) return setTab('results'); if (D) openData(); });
+$('#sheet-bg').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) return closeSheet();
+  const b = e.target.closest('[data-s]'); if (!b || !SHEET || b.disabled) return;
+  const s = b.dataset.s;
+  if (s === 'close') return closeSheet();
+  if (SHEET === 'send' && SEND) return onSendSheet(s, b);
+  if (SHEET === 'data') return onDataSheet(s, b);
+  if (SHEET === 'pdf') return onPdfSheet(s, b);
+});
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (e.key === 'Escape') {
+    if (SHEET) { e.preventDefault(); return closeSheet(); }
+    const open = $('#h-list .card.open-res');
+    if (open && tag !== 'INPUT') { open.classList.remove('open-res'); const b = open.querySelector('[data-act=res]'); if (b) { b.setAttribute('aria-expanded', 'false'); b.focus(); } }
+    return;
+  }
+  if (e.key === 'Tab' && SHEET) {   // Fokus bleibt im Fenster
+    const f = $$('#sheet button:not([disabled]):not([hidden]), #sheet a[href], #sheet input:not([hidden]), #sheet textarea').filter(x => x.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    return;
+  }
+  if (e.key === 'Enter' && e.target.type === 'search' && matchMedia('(pointer: coarse)').matches) { e.target.blur(); return; }
+  // "/" springt ins Suchfeld des offenen Tabs
+  if (e.key === '/' && D && !SHEET && !/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && !e.metaKey && !e.ctrlKey) {
+    const q = $(TAB === 'leads' ? '#l-q' : TAB === 'heute' ? '#h-q' : null);
+    if (q) { e.preventDefault(); q.focus(); q.select(); }
+  }
+});
+
+/* Alle Leads */
+const FL0 = { q: '', status: '', web: '', phone: '' };
+let FL = { ...FL0 }, lPage = 0, lSort = 'score', lDir = -1;
+const PER = 100;
+const SORT_DEF = { name: 1, niche: 1, city: 1, phone: 1, website: 1, status: 1, score: -1 };
+function renderLeads() {
+  const el = $('#t-leads');
+  const st = {}; D.leads.forEach(l => st[l.status] = (st[l.status] || 0) + 1);
+  const th = (k, label, cls) => `<th data-sort="${k}" tabindex="0" scope="col"${cls ? ` class="${cls}"` : ''}>${label}</th>`;
+  el.innerHTML = `
+    <div class="stats">${Object.entries(st).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div><b>${num(v)}</b><span>${esc(STATUS_DE[k] || k)}</span></div>`).join('')}</div>
+    <div class="filters">
+      <input type="search" id="l-q" data-f="q" value="${esc(FL.q)}" placeholder="Suchen: Name, Ort, Telefon, Website" aria-label="Suchen" enterkeyhint="search" autocomplete="off">
+      <select id="l-status" data-f="status" aria-label="Status">${opt('', 'Alle Status', FL.status)}${Object.keys(st).map(k => opt(k, STATUS_DE[k] || k, FL.status)).join('')}</select>
+      <select id="l-web" data-f="web" aria-label="Website">${opt('', 'Mit und ohne Website', FL.web)}${opt('no', 'Ohne Website', FL.web)}${opt('yes', 'Mit Website', FL.web)}</select>
+      <select id="l-phone" data-f="phone" aria-label="Telefon">${opt('', 'Mit und ohne Telefon', FL.phone)}${opt('yes', 'Mit Telefon', FL.phone)}${opt('no', 'Ohne Telefon', FL.phone)}</select>
+    </div>
+    <div class="resbar"><span id="l-count"></span><span class="sp"></span>
+      <button type="button" data-act="pdf" title="Gefilterte und sortierte Liste als Anrufliste zum Ausdrucken oder als PDF">PDF</button>
+      <button type="button" data-act="csv-leads" title="Gefilterte und sortierte Liste als CSV für Excel">CSV</button></div>
+    <div class="tbl" id="l-tbl"><table><thead><tr>
+      ${th('name', 'Name')}${th('niche', 'Branche', 'hide-sm')}${th('city', 'Ort', 'hide-sm')}${th('phone', 'Telefon')}${th('website', 'Website', 'hide-sm')}${th('status', 'Status')}${th('score', '<span class="hide-sm">Punkte</span><span class="only-sm-in">Pkt.</span>', 'num')}
+    </tr></thead><tbody id="l-body"></tbody></table></div>
+    <div class="pager"><button type="button" data-act="prev" id="l-prev">Zurück</button><span id="l-info"></span><button type="button" data-act="next" id="l-next">Weiter</button></div>`;
+  drawLeads();
+}
+function lFails(l) {
+  const f = [];
+  if (FL.status && l.status !== FL.status) f.push('status');
+  if (FL.web && (FL.web === 'yes') !== !!l.website) f.push('web');
+  if (FL.phone && (FL.phone === 'yes') !== !!phones(l.phone).length) f.push('phone');
+  return f;
+}
+function drawLeadFilters() {
+  const c = countFacets(D.leads, makeQuery(FL.q), lFails, ['status', 'web', 'phone'], (l, d) =>
+    d === 'status' ? [l.status] : d === 'web' ? [l.website ? 'yes' : 'no'] : [phones(l.phone).length ? 'yes' : 'no']);
+  const st = {}; D.leads.forEach(l => st[l.status] = (st[l.status] || 0) + 1);
+  fillSelect($('#l-status'), [{ v: '', label: 'Alle Status' }, ...Object.keys(st).map(k => ({ v: k, label: STATUS_DE[k] || k }))], c.status, FL.status);
+  fillSelect($('#l-web'), [{ v: '', label: 'Mit und ohne Website' }, { v: 'no', label: 'Ohne Website' }, { v: 'yes', label: 'Mit Website' }], c.web, FL.web);
+  fillSelect($('#l-phone'), [{ v: '', label: 'Mit und ohne Telefon' }, { v: 'yes', label: 'Mit Telefon' }, { v: 'no', label: 'Ohne Telefon' }], c.phone, FL.phone);
+}
+function sortedLeads() {
+  const Q = makeQuery(FL.q);
+  const list = D.leads.filter(l => hit(Q, l) && !lFails(l).length);
+  const val = (l) => lSort === 'status' ? (PENDING.has(l.id) ? RESULT_LABEL[PENDING.get(l.id).result] : STATUS_DE[l.status] || l.status)
+    : lSort === 'niche' ? nl(l.niche) : lSort === 'website' ? host(l.website) : l[lSort];
+  return list.sort((a, b) => {
+    const x = val(a), y = val(b), ex = x == null || x === '', ey = y == null || y === '';
+    if (ex || ey) return ex === ey ? COLL.compare(a.name || '', b.name || '') : ex ? 1 : -1;   // Leere immer ans Ende
+    const c = typeof x === 'number' && typeof y === 'number' ? x - y : COLL.compare(String(x), String(y));
+    return c * lDir || COLL.compare(a.name || '', b.name || '');
+  });
+}
+function drawLeads() {
+  drawLeadFilters();
+  const list = sortedLeads(), pages = Math.max(1, Math.ceil(list.length / PER));
+  lPage = Math.max(0, Math.min(lPage, pages - 1));
+  $$('#t-leads th[data-sort]').forEach(th => { if (th.dataset.sort === lSort) th.setAttribute('aria-sort', lDir > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+  $('#l-count').textContent = list.length !== D.leads.length ? `${num(list.length)} von ${num(D.leads.length)} Leads` : `${num(list.length)} Leads`;
+  $('#l-info').textContent = pages > 1 ? `Seite ${num(lPage + 1)} von ${num(pages)}` : '';
+  $('#l-prev').disabled = lPage === 0; $('#l-next').disabled = lPage >= pages - 1;
+  $('#l-prev').hidden = $('#l-next').hidden = pages <= 1;
+  $('#l-body').innerHTML = list.slice(lPage * PER, lPage * PER + PER).map(l => {
+    const ph = phones(l.phone)[0], web = safeUrl(l.website), p = PENDING.get(l.id);
+    return `<tr>
+    <td>${esc(l.name)}${l.city ? `<span class="sub">${esc(l.city)}</span>` : ''}${D.links[l.id] ? ` <button type="button" class="mini" data-send="${esc(l.id)}">Bericht</button>` : ''}</td><td class="hide-sm">${esc(nl(l.niche))}</td><td class="hide-sm">${esc(l.city || '')}</td>
+    <td>${ph ? `<a class="tel nw" href="${esc(telHref(ph))}">${esc(fmtPhone(ph))}</a><button type="button" class="mini" data-ctadd="${esc(l.id)}" title="In die Anrufliste übernehmen">+ Liste</button>` : '<span class="muted">fehlt</span>'}</td>
+    <td class="hide-sm">${web ? `<a href="${esc(web)}" target="_blank" rel="noopener noreferrer" title="${esc(host(web))}">${esc(host(web).slice(0, 34))}</a>` : '<span class="muted">keine</span>'}</td>
+    <td>${p ? `<b>${esc(RESULT_LABEL[p.result])}</b>` : esc(STATUS_DE[l.status] || l.status)}</td><td class="num">${l.score == null ? '' : num(l.score)}</td></tr>`;
+  }).join('') || `<tr><td colspan="7">${emptyBox(D.leads.length ? 'Nichts gefunden.' : 'Noch keine Leads.', D.leads.length && filtersActive(FL, FL0) ? 'reset-l' : '')}</td></tr>`;
+}
+function sortBy(k) {
+  if (lSort === k) lDir = -lDir; else { lSort = k; lDir = SORT_DEF[k] || 1; }
+  lPage = 0; drawLeads();
+}
+$('#t-leads').addEventListener('input', (e) => onFilter(e, FL, () => { lPage = 0; drawLeads(); }));
+$('#t-leads').addEventListener('click', (e) => {
+  const th = e.target.closest('th[data-sort]'); if (th) return sortBy(th.dataset.sort);
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.send) return openSend(b.dataset.send);
+  if (b.dataset.ctadd) { const l = LEADS.get(b.dataset.ctadd); if (l) ctAdd(l); return; }
+  const act = b.dataset.act;
+  if (act === 'csv-leads') return exportLeads();
+  if (act === 'pdf') return openPdf('leads');
+  if (act === 'reset-l') { FL = { ...FL0 }; lPage = 0; return renderLeads(); }
+  if (act === 'prev' || act === 'next') {
+    lPage += act === 'next' ? 1 : -1; drawLeads();
+    const t = $('#l-tbl'); if (t.getBoundingClientRect().top < 0) t.scrollIntoView({ block: 'start' });
+  }
+});
+$('#t-leads').addEventListener('keydown', (e) => {
+  const th = e.target.closest && e.target.closest('th[data-sort]');
+  if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(th.dataset.sort); }
+});
+
+/* Nachtläufe */
+function renderLaeufe() {
+  const st = { done: 'fertig', running: 'läuft', stopped: 'gestoppt', failed: 'Fehler', aborted: 'abgebrochen', limit: 'Limit', auth: 'Anmeldung' };
+  const s = D.settings;
+  $('#t-laeufe').innerHTML = `<div class="summary">Die letzten Läufe von Night Shift auf dem Mac.${s.nightly_hour != null ? ` Der Nachtlauf startet um ${esc(s.nightly_hour)} Uhr,` : ''} Modus: ${s.mode === 'claude' ? 'Claude-Entwürfe' : 'Website-Check ohne Claude'}.</div>
+    <div class="list">${D.runs.map(r => `<div><b>${esc(fmtDate(r.started_at))}</b> · ${r.mode === 'check' ? 'Website-Check' : 'Entwürfe'} ·
+      <span class="${r.status === 'done' ? 'ok' : r.status === 'failed' ? 'bad' : ''}">${esc(st[r.status] || r.status)}</span> · ${num(r.done || 0)} von ${num(r.requested || 0)}${r.failed ? `, <span class="bad">${num(r.failed)} Fehler</span>` : ''}
+      ${r.note ? `<br><span class="muted">${esc(r.note)}</span>` : ''}</div>`).join('') || '<div class="empty">Noch keine Läufe.</div>'}</div>`;
+}
+
+/* Nachschub */
+function renderNachschub() {
+  const s = D.scrape, st = D.settings;
+  $('#t-nachschub').innerHTML = `<div class="stats"><div><b>${num(s.ovt_done || 0)}</b><span>von ${num(s.total || 0)} Overture-Suchen</span></div>
+      <div><b>${num(s.done || 0)}</b><span>von ${num(s.total || 0)} OSM-Suchen</span></div>
+      <div><b>${num((st.ovt_per_night || 0) + (st.scrape_per_night || 0))}</b><span>Suchen pro Nacht</span></div>
+      <div><b>${num(st.scrape_radius_km || 0)} km</b><span>Umkreis je Ort</span></div></div>
+    <div class="summary">Jede Nacht holt der Mac neue Betriebe aus Overture Maps und OpenStreetMap, Ort für Ort rund um Herford und je Ort alle Branchen, gleicht sie mit den bekannten Leads ab und prüft ihre Websites gleich mit.</div>
+    <h3 style="font-size:14px;margin:14px 0 6px">Als Nächstes</h3>
+    <div class="list">${[...(s.ovt_next || []).slice(0, 3).map(x => 'Overture: ' + x.label), ...(s.next || []).slice(0, 3).map(x => 'OSM: ' + x.label)].map(x => `<div>${esc(x)}</div>`).join('') || '<div>Rotation komplett.</div>'}</div>
+    <h3 style="font-size:14px;margin:14px 0 6px">Zuletzt</h3>
+    <div class="list">${(s.recent || []).map(x => `<div>${esc(fmtDate(x.at))} · ${x.src === 'overture' ? 'Overture' : 'OSM'} · ${esc(nl(x.niche))} in ${esc(x.city)}: ${x.ok ? `<span class="ok">${num(x.new || 0)} neu</span>${x.updated ? `, ${num(x.updated)} aktualisiert` : ''}` : '<span class="bad">Fehler, kommt nächste Nacht wieder</span>'}</div>`).join('') || '<div class="muted">Noch nichts geholt.</div>'}</div>`;
+}
+
+/* Entwürfe */
+function renderEntwuerfe() {
+  $('#t-entwuerfe').innerHTML = `<div class="summary">Website-Entwürfe, die Night Shift früher mit Claude gebaut hat. Neue entstehen nur, wenn der Modus auf Claude-Entwürfe steht.</div>
+    ${D.drafts.length ? `<div class="resbar"><span>${num(D.drafts.length)} Entwürfe</span><span class="sp"></span><button type="button" data-act="csv-drafts">CSV</button></div>` : ''}
+    <div class="list">${D.drafts.map(d => { const u = safeUrl(d.url); return `<div><b>${esc(d.name)}</b>${d.city ? ' · ' + esc(d.city) : ''} · ${esc(nl(d.niche))}
+      ${d.sent_at ? `· <span class="ok">gesendet ${esc(fmtDate(d.sent_at, false))}</span>` : ''}<br>
+      ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Entwurf öffnen</a>` : '<span class="muted">kein Link</span>'}
+      ${d.phone ? ` · <a class="tel" href="${esc(telHref(d.phone))}">${esc(fmtPhone(d.phone))}</a>` : ''}</div>`; }).join('') || '<div class="empty">Keine Entwürfe.</div>'}</div>`;
+}
+$('#t-entwuerfe').addEventListener('click', (e) => { if (e.target.closest('[data-act=csv-drafts]')) exportDrafts(); });
+
+/* ---------- Anrufliste und Telefon ----------
+   Der Reiter Anrufliste ist das Lead-Tool von /leads/ (gleiche Domain, also derselbe
+   Gerätespeicher): Betriebe suchen, Liste, Anruf-Modus mit Notizen und Stand. Das HQ
+   übergibt Leads per hqAddLead() und nutzt den dort eingestellten Wählweg (Antippen
+   oder QR-Code fürs gekoppelte Handy). */
+const CT_URL = 'leads/?embed=finder', CT_KEY = 'call-tracker-leads-v1';
+function ctWin() { try { const w = $('#ct-frame').contentWindow; return w && typeof w.hqAddLead === 'function' ? w : null; } catch (_) { return null; } }
+function ctLoad() {
+  const f = $('#ct-frame'); if (!f || f.getAttribute('src')) return;
+  // Das Such-Fenster spricht dieselbe Sprache wie das HQ (Justin deutsch, Team englisch)
+  try { localStorage.setItem('call-tracker-lang', TEAMM ? 'en' : 'de'); } catch (_) {}
+  f.src = CT_URL;
+}
+function ctAdd(src) {
+  // Aus der Datenbank in die Anrufliste (gleiches Format wie das Lead-Tool, Kennung hq fuer den Rueckweg)
+  const m = MORN.get(src.id), tier = m ? m.tier : '';
+  const site = tier === 'Keine eigene Website' || !src.website ? 'none' : (tier === 'Website kaputt' || tier === 'Grobe Mängel') ? 'bad' : 'unknown';
+  const list = ctList(), ph = clDig(phones(src.phone)[0] || '').slice(-9), nm = String(src.name || '').trim().toLowerCase();
+  const dup = list.find(l => l.hq === src.id || (ph.length >= 7 && clDig(l.phone).slice(-9) === ph));
+  if (dup) {
+    if (!dup.hq) { dup.hq = src.id; ctSave(list); }
+    return toast('Steht schon in der Anrufliste', { label: 'Öffnen', fn: () => setTab('anrufen') }, 3000);
+  }
+  list.push({ id: ctNewId(), name: String(src.name || '').trim(), phone: phones(src.phone)[0] || '', website: safeUrl(src.website) || '', email: D.mails[src.id] || '',
+    address: [src.address, src.city].filter(Boolean).join(', '), site, status: 'pending', note: '', callback: '', touched: '', emailGuess: false, hq: src.id, niche: (m && m.niche) || src.niche || '' });
+  if (!ctSave(list)) return;
+  ctSync(); clDraw();
+  toast('In die Anrufliste übernommen', { label: 'Öffnen', fn: () => setTab('anrufen') }, 3500);
+}
+window.addEventListener('storage', (e) => { if (e.key === CT_KEY && D) { ctCount(); ctSyncSoon(); if (TAB === 'anrufen') clDraw(); if (CM) cmDraw(); } });
+
+/* Rueckweg Anrufliste -> Mac: Aenderungen an Stand, Notiz und Rueckruf werden zu Ergebnissen im Ausgang.
+   Verglichen wird mit dem zuletzt gemeldeten Stand je Lead (auf diesem Geraet), so gehen auch Aenderungen
+   aus der eigenstaendigen Anrufliste (/leads) beim naechsten Oeffnen des HQ mit. */
+const CT_SENT = 'akq-ct-sent', CT_RESULT = { no_answer: 'nicht_erreicht', not_int: 'kein_interesse', interested: 'interesse', closed: 'termin' };
+let ctTimer = null, CT_PHONE = null;
+function ctSyncSoon() { clearTimeout(ctTimer); ctTimer = setTimeout(ctSync, 20000); }
+function ctLeadId(x) {
+  if (x.hq && (LEADS.has(x.hq) || MORN.has(x.hq))) return x.hq;
+  if (!CT_PHONE) {   // Leads, die ueber die Suche der Anrufliste kamen: ueber die Telefonnummer zuordnen
+    CT_PHONE = new Map();
+    for (const l of D.leads) for (const p of phones(l.phone)) {
+      const k = natPhone(p).text.replace(/\D/g, '');
+      if (!CT_PHONE.has(k)) CT_PHONE.set(k, []);
+      CT_PHONE.get(k).push(l);
+    }
+  }
+  const d = natPhone(x.phone).text.replace(/\D/g, ''), c = d.length >= 6 ? CT_PHONE.get(d) || [] : [];
+  // Derselbe Betrieb steht manchmal doppelt in der Datenbank: gleicher Name zuerst, dann der aus der Morgenliste
+  const nm = String(x.name || '').trim().toLowerCase();
+  const hit = c.find(l => String(l.name || '').trim().toLowerCase() === nm) || c.find(l => MORN.has(l.id)) || c[0];
+  return hit ? hit.id : '';
+}
+function ctSync() {
+  if (TEAMM) return teamSync();
+  clearTimeout(ctTimer);
+  if (!D || !D.sync) return;
+  let list, sent;
+  try { list = JSON.parse(store.get(CT_KEY) || '[]'); } catch (_) { return; }
+  try { sent = JSON.parse(store.get(CT_SENT) || '{}'); } catch (_) { sent = {}; }
+  if (!Array.isArray(list)) return;
+  const fmtD = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : d;
+  const evs = [];
+  for (const x of list) {
+    const id = ctLeadId(x); if (!id) continue;
+    const cur = { status: x.status || 'pending', note: String(x.note || ''), callback: String(x.callback || '') };
+    const key = 'e' + x.id, old = sent[key];   // je Eintrag der Anrufliste, nicht je Lead: aendert sich die Zuordnung, wird nichts doppelt gemeldet
+    sent[key] = cur;
+    // Zum ersten Mal gesehen: vorhandene Notiz (Einstieg, Befunde) ist Ausgangslage, nur Stand und Rueckruf werden gemeldet
+    if (!old && cur.status === 'pending' && !cur.callback) continue;
+    const base = old || { status: 'pending', note: cur.note, callback: '' };
+    const parts = [];
+    if (cur.note !== base.note && cur.note.trim()) {
+      const t = cur.note.startsWith(base.note) ? cur.note.slice(base.note.length) : cur.note;
+      if (t.trim()) parts.push(t.trim());
+    }
+    if (cur.callback !== base.callback && cur.callback) parts.push('Rückruf am ' + fmtD(cur.callback));
+    let result = '';
+    if (cur.status !== base.status) {
+      if (CT_RESULT[cur.status]) result = cur.status === 'not_int' && x.res === 'falsch' ? 'falsch' : CT_RESULT[cur.status];
+    }
+    if (!result && !parts.length) continue;
+    const m = MORN.get(id) || LEADS.get(id) || {};
+    evs.push({ eid: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10).padEnd(8, '0'), lead_id: id,
+      name: String(m.name || x.name || '').slice(0, 200), result: result || 'notiz',
+      note: ('Anrufliste' + (parts.length ? ': ' + parts.join(' | ') : '')).replace(/\s+/g, ' ').slice(0, NOTE_MAX),
+      at: new Date().toISOString().slice(0, 19) + '+00:00' });
+  }
+  if (evs.length) {
+    const o = outbox(); for (const ev of evs) o.push({ ev, sendAfter: Date.now() });
+    if (!saveOutbox(o)) return;   // Stand nicht merken, dann wird es beim naechsten Mal erneut versucht
+  }
+  store.set(CT_SENT, JSON.stringify(sent));
+  if (evs.length) { refreshDone(); flushOutbox(); toast(evs.length === 1 ? 'Ergebnis aus der Anrufliste geht an den Mac' : `${evs.length} Ergebnisse aus der Anrufliste gehen an den Mac`, null, 3000); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ctTimer) ctSync(); });
+window.addEventListener('pagehide', () => { if (ctTimer) ctSync(); });
+$('#ct-frame').addEventListener('load', () => {
+  ctCount();
+  // Änderungen im Tool selbst (Ergebnis, neue Leads) zählen sofort mit
+  try { $('#ct-frame').contentWindow.addEventListener('click', () => setTimeout(ctCount, 50)); } catch (_) { /* ohne Zähler weiter */ }
+});
+$('#b-phone').addEventListener('click', () => toolOpen('phone'));
+// Anrufen-Links im HQ: am Tablet ohne gekoppeltes Handy erscheint der QR-Code fürs Handy
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="tel:"]'); if (!a) return;
+  const w = ctWin(); if (!w || !w.dialRoute || w.dialRoute() !== 'qr') return;
+  e.preventDefault();
+  const p = a.getAttribute('href').slice(4);
+  openSheet('qr', `<button type="button" class="x" data-s="close" title="Schließen" aria-label="Schließen">×</button><h3>Mit dem Handy anrufen</h3>
+    <div class="qrbox">${w.qrSvg(a.getAttribute('href'), 220)}<b>${esc(fmtPhone(p))}</b>
+    <div class="hint">Mit der Handykamera scannen, Hinweis antippen, dann auf den grünen Hörer.</div></div>`);
+});
+
+/* ==================================================================
+   Teamzugang (Bianca): eigene englische Ansicht nur mit dem Lead-Tool, ihren Ergebnissen und einer Anleitung.
+   Ihr Datensatz enthaelt nichts von Justin, nur den Weg zum Eingang. Ergebnisse verschluesselt sie mit
+   ihrem eigenen Schluessel, der Mac erkennt daran, von wem sie kommen, und legt sie getrennt ab.
+================================================================== */
+const TEAM_SENT = 'akq-team-sent', TEAM_LOG = 'akq-team-log';
+const TEAM_LABEL = { nicht_erreicht: 'No answer', kein_interesse: 'Not interested', interesse: 'Interested', notiz: 'Note', termin: 'Meeting booked', falsch: 'Wrong number' };
+const AU_ZONES = [['NSW', 'New South Wales', 'Australia/Sydney'], ['ACT', 'Australian Capital Territory', 'Australia/Sydney'], ['VIC', 'Victoria', 'Australia/Melbourne'],
+  ['TAS', 'Tasmania', 'Australia/Hobart'], ['QLD', 'Queensland', 'Australia/Brisbane'], ['SA', 'South Australia', 'Australia/Adelaide'],
+  ['NT', 'Northern Territory', 'Australia/Darwin'], ['WA', 'Western Australia', 'Australia/Perth']];
+function showTeam(d) {
+  TEAMM = d; D = d;
+  document.documentElement.lang = 'en'; document.body.classList.add('team');
+  document.title = 'Calls | Westfalen Media';
+  $('#lock').style.display = 'none'; $('#app').style.display = 'block';
+  $('.top .ttl').textContent = 'Westfalen Media calls';
+  $('#stand').textContent = d.full || d.name || '';
+  Object.assign($('#b-phone'), { textContent: 'Phone setup', title: 'Call from the Mac through your iPhone' });
+  Object.assign($('#b-data'), { textContent: 'My results', title: 'What you have logged and whether it reached Justin' });
+  Object.assign($('#b-lock'), { textContent: 'Lock', title: 'Lock and forget the remembered password' });
+  $$('#tabs button').forEach(b => { b.hidden = !('team' in b.dataset); });
+  $('#tabs [data-tab="anrufen"] .tl').textContent = 'Call list';
+  $('#tabs [data-tab="anrufen"]').title = 'All your businesses to call';
+  Object.assign($('#b-find'), { textContent: 'Find businesses', title: 'Search new businesses and add them to your call list' });
+  $('#tool-ttl').textContent = 'Find businesses'; $('#tool-sub').textContent = 'Add the results you want to your call list'; $('#tool-x').textContent = 'Done';
+  $('#cm').setAttribute('aria-label', 'Call mode'); $('#tool').setAttribute('aria-label', 'Find businesses');
+  $('#t-anrufen').dataset.built = '';
+  // Lead-Tool beim ersten Mal auf Englisch und Australien stellen (es liegt auf ihrem Geraet, nicht bei Justin)
+  store.set('call-tracker-lang', 'en');
+  if (!store.get('akq-team-init')) { store.set('call-tracker-country', d.country || 'au'); store.set('akq-team-init', '1'); }
+  renderTeamResults();
+  tourInit();
+  const last = store.get('akq-tab');
+  setTab(['anrufen', 'results', 'guide'].includes(last) ? last : 'anrufen');
+  flushOutbox(); ctLoad(); ctCount(); teamSync();
+  setInterval(() => { if (TAB === 'guide' && !document.hidden) renderTeamGuide(); }, 30000);
+}
+function teamLog() { try { const v = JSON.parse(store.get(TEAM_LOG) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
+function teamSync() {
+  clearTimeout(ctTimer);
+  if (!TEAMM || !D.sync) return;
+  let list, sent;
+  try { list = JSON.parse(store.get(CT_KEY) || '[]'); } catch (_) { return; }
+  try { sent = JSON.parse(store.get(TEAM_SENT) || '{}'); } catch (_) { sent = {}; }
+  if (!Array.isArray(list)) return;
+  const clean = (v) => { const t = String(v || '').trim(); return t === '???' ? '' : t; };
+  const evs = [];
+  for (const x of list) {
+    if (!x || x.id == null) continue;
+    const cur = { status: x.status || 'pending', note: String(x.note || ''), callback: String(x.callback || '') };
+    const key = 'e' + x.id, old = sent[key];
+    sent[key] = cur;
+    if (!old && cur.status === 'pending' && !cur.callback && !cur.note.trim()) continue;
+    const base = old || { status: 'pending', note: '', callback: '' };
+    const parts = [];
+    if (cur.note !== base.note && cur.note.trim()) {
+      const t = cur.note.startsWith(base.note) ? cur.note.slice(base.note.length) : cur.note;
+      if (t.trim()) parts.push(t.trim());
+    }
+    if (cur.callback !== base.callback && cur.callback) parts.push('Callback on ' + cur.callback);
+    let result = '';
+    if (cur.status !== base.status) {
+      if (CT_RESULT[cur.status]) result = cur.status === 'not_int' && x.res === 'falsch' ? 'falsch' : CT_RESULT[cur.status];
+    }
+    if (!result && !parts.length) continue;
+    evs.push({ eid: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10).padEnd(8, '0'),
+      lead_id: ('ct-' + String(x.id)).slice(0, 64), name: clean(x.name).slice(0, 200), result: result || 'notiz',
+      note: parts.join(' | ').replace(/\s+/g, ' ').slice(0, NOTE_MAX), at: new Date().toISOString().slice(0, 19) + '+00:00',
+      phone: clean(x.phone), place: clean(x.address), region: clean(x.region), website: clean(x.website) });
+  }
+  if (evs.length) {
+    const o = outbox(); for (const ev of evs) o.push({ ev, sendAfter: Date.now(), team: TEAMM.member });
+    if (!saveOutbox(o)) return;
+    store.set(TEAM_LOG, JSON.stringify(teamLog().concat(evs).slice(-1000)));
+  }
+  store.set(TEAM_SENT, JSON.stringify(sent));
+  if (evs.length) { flushOutbox(); renderTeamResults(); toast(evs.length === 1 ? 'Result saved, sending it to Justin' : `${evs.length} results saved, sending them to Justin`, null, 3000); }
+}
+function renderTeamResults() {
+  if (!TEAMM) return;
+  const o = outbox(), st = new Map(o.map(i => [i.ev.eid, i]));
+  const log = teamLog().slice().reverse();
+  const wait = o.filter(i => !i.sent && !i.failed).length;
+  $('#n-results').textContent = log.length ? num(log.length) : '';
+  const state = (e) => { const i = st.get(e.eid); return !i ? 'reached Justin' : i.failed ? 'not accepted' : i.sent ? 'reached Justin' : SYNC_ERR ? 'waiting, will be resent automatically' : 'sending...'; };
+  const fmt = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+  $('#t-results').innerHTML = `<div class="tm-wrap">
+    <h2>My results</h2>
+    <p class="hint" style="margin-bottom:10px">Everything you log in the call list (outcome, note, callback date) is sent to Justin automatically. Times are shown in your local time.${wait ? ` <b>${wait} still on this device</b>, they go out as soon as there is internet. <button type="button" class="mini" id="tm-flush">Send now</button>` : ''}</p>
+    ${log.length ? `<div class="tbl"><table class="tm-res"><thead><tr><th>When</th><th>Business</th><th>Outcome</th><th>Note</th><th>Status</th></tr></thead><tbody>
+      ${log.map(e => `<tr><td class="st">${esc(fmt(e.at))}</td><td><b>${esc(e.name)}</b><div class="st">${esc([e.phone, e.place].filter(Boolean).join(', '))}</div></td><td>${esc(TEAM_LABEL[e.result] || e.result)}</td><td>${esc(e.note)}</td><td class="st">${esc(state(e))}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">Nothing logged yet. In your call list click Start calling and choose an outcome after each call.</div>'}
+  </div>`;
+  const fb = $('#tm-flush'); if (fb) fb.onclick = () => flushOutbox().then(() => toast(SYNC_ERR ? 'Not sent yet, the tool keeps trying automatically' : 'Sent', null, 3000));
+}
+function renderTeamGuide() {
+  if (!TEAMM) return;
+  const now = new Date();
+  const zone = (tz) => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(x => [x.type, x.value]));
+  const rows = AU_ZONES.map(([ab, nm, tz]) => {
+    const p = zone(tz), h = +p.hour, wd = p.weekday;
+    const ok = (['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(wd) && h >= 9 && h < 20) || (wd === 'Sat' && h >= 9 && h < 17);
+    return `<tr><td><b>${ab}</b> ${esc(nm)}</td><td>${wd} ${p.hour}:${p.minute}</td><td class="${ok ? 'ok' : 'no'}">${ok ? 'OK to call' : 'No calls now'}</td></tr>`;
+  }).join('');
+  const phz = zone('Asia/Manila'), phh = +phz.hour, phd = phz.weekday;
+  const phOk = (['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(phd) && phh >= 9 && phh < 18) || (phd === 'Sat' && phh >= 9 && phh < 12);
+  const phRow = `<tr><td><b>PHT</b> Philippines (whole country)</td><td>${phd} ${phz.hour}:${phz.minute}</td><td class="${phOk ? 'ok' : 'no'}">${phOk ? 'OK to call' : 'No calls now'}</td></tr>`;
+  const me = Intl.DateTimeFormat().resolvedOptions().timeZone || 'your time zone';
+  $('#t-guide').innerHTML = `<div class="tm-wrap">
+    <h2>How it works</h2>
+    <div class="tm-box">Your address: <b>westfalen-media.de/leads</b>, on your MacBook in Safari or Chrome. New here or need a refresher? <button type="button" class="primary" id="tm-tour" style="margin-left:6px">Start the Get started tour</button></div>
+    <div class="tm-box"><ol>
+      <li><b>Find businesses:</b> click <b>Find businesses</b> at the top, choose <b>Australia</b> or the <b>Philippines</b>, a state or region, a city and a type of business (for example plumber or café), then <b>Search</b>. The filters <b>No website</b> and <b>Social media / portal only</b> give the best leads, <b>No mobile numbers</b> leaves out possibly private numbers. Choose <b>At most</b> 25, 50 or 100, click <b>Add</b>, then <b>Done</b>.</li>
+      <li><b>Your call list:</b> everything you added is in one list. Filter it by status, business type, region or website.</li>
+      <li><b>PDF call sheet:</b> click <b>Create PDF</b> above the list, choose how many, then <b>Create PDF</b>. In the print window choose <b>Save as PDF</b> (Chrome) or <b>PDF</b>, Save as PDF (Safari).</li>
+      <li><b>Call:</b> click <b>Start calling</b>. The tool shows one business at a time, the local time of the business and whether you may call now. Click the big blue number to call.</li>
+      <li><b>Log the result:</b> after each call write a short note (owner's name, what they said, the meeting time) and click the outcome: <b>Meeting booked</b>, <b>Interested</b>, <b>No answer</b>, <b>Not interested</b> or <b>Wrong number</b>. Set a callback date if they asked you to call again. The next business comes up by itself.</li>
+      <li><b>It reaches Justin by itself:</b> every outcome and note is sent to Justin automatically. Check <b>My results</b> to see that it arrived. For a booked meeting, also message Can right away as in your call script.</li>
+    </ol></div>
+    <h3>Calling from your MacBook with your iPhone</h3>
+    <div class="tm-box"><ol>
+      <li>iPhone and MacBook use the <b>same Apple Account</b>, the <b>same Wi-Fi</b> and have <b>Bluetooth</b> on.</li>
+      <li>iPhone: Settings, Apps, Phone, <b>Calls on Other Devices</b>: turn it on and tick your MacBook.</li>
+      <li>MacBook: open the <b>FaceTime</b> app, menu FaceTime, Settings, tick <b>Calls from iPhone</b>.</li>
+      <li>Then click <b>Phone setup</b> at the top, choose iPhone and test it. A click on a number then rings through your iPhone, you can talk on the MacBook or on the iPhone.</li>
+    </ol><button type="button" class="primary" id="tm-phone" style="margin-top:10px">Open phone setup</button></div>
+    <div class="tm-box warn"><b>Call costs:</b> the calls go out through your iPhone's mobile plan. Calls from the Philippines to Australia are international calls and can be expensive, please check the rates for calls to Australia with your carrier before you start. Calls to Philippine numbers are normal domestic calls on your plan.</div>
+    <h3>Calling hours, live</h3>
+    <p><b>Australia:</b> only call Monday to Friday 9 am to 8 pm and Saturday 9 am to 5 pm, always in the <b>business's local time</b>. Never on Sundays or public holidays (the tool does not know the holidays, check them for the state). Your own clock: ${esc(now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))} (${esc(me)}).</p>
+    <p><b>Philippines:</b> one time zone for the whole country (PHT). The tool suggests usual business hours, Monday to Friday 9 am to 6 pm and Saturday 9 am to 12 noon, and does not know the public holidays.</p>
+    <div class="tbl"><table class="tm-hours"><thead><tr><th>State / country</th><th>Local time now</th><th></th></tr></thead><tbody>${rows}${phRow}</tbody></table></div>
+    <h3>Which numbers</h3>
+    <div class="tm-box"><ul>
+      <li><b>Australia, landlines</b> (+61 2, 3, 7, 8) are business numbers, call them.</li>
+      <li><b>Mobiles</b> (04xx, +61 4) are marked <b>Mobile, check DNCR</b>. They may be private. Only call if the number is clearly published as the business number, when in doubt check it against the Do Not Call Register first.</li>
+      <li><b>13, 1300 and 1800 numbers</b> usually cannot be dialled from outside Australia. Look for another number on the business's website.</li>
+      <li><b>Philippines:</b> numbers are shown as +63. Landlines have an area code (Manila +63 2, Cebu +63 32), mobiles start with +63 9 (09xx). Many small businesses publish a mobile as their business number.</li>
+      <li>Anyone who does not want calls: mark <b>Not interested</b> and write "do not call" in the note. Never call them again.</li>
+    </ul></div>
+    <p class="hint">Your call script with the openers and answers to objections is in the PDF Justin sent you (Call-Script-Bianca.pdf).</p>
+  </div>`;
+  $('#tm-phone').onclick = () => $('#b-phone').click();
+  $('#tm-tour').onclick = () => tourOpen(0);
+}
+
+/* ==================================================================
+   ANRUFLISTE: eine Oberflaeche fuer alles. Automatisch gescannte Leads (Morgenliste aus dem Nachtlauf)
+   und selbst gesuchte (Suche "Unternehmen finden", gespeichert im Browser unter call-tracker-leads-v1)
+   stehen in einer Liste, die Quelle ist nur ein Filter. Ergebnisse landen immer im Eintrag der Anrufliste
+   (gleiches Format wie im Lead-Tool), ctSync bzw. teamSync schicken sie an den Mac. Ein automatischer Lead
+   wird beim ersten Ergebnis in die Anrufliste uebernommen (Kennung hq), danach gibt es ihn nur noch dort.
+================================================================== */
+const LL = (de, en) => TEAMM ? en : de;
+const CT_MISS = '???';
+const ctv = (v) => { const s = v == null ? '' : String(v).trim(); return s === CT_MISS ? '' : s; };
+const clDig = (p) => String(p || '').replace(/\D/g, '');
+const RES_ST = { termin: 'closed', interesse: 'interested', nicht_erreicht: 'no_answer', kein_interesse: 'not_int', falsch: 'not_int' };
+function ctList() { try { const v = JSON.parse(store.get(CT_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
+function ctSave(list) {
+  if (!store.set(CT_KEY, JSON.stringify(list))) { toast(LL('Speichern ging nicht, ist der Browser-Speicher voll?', 'Could not save, is the browser storage full?'), null, 5000); return false; }
+  ctCount(); return true;
+}
+function ctNewId(k = 0) { return Date.now() + Math.floor(Math.random() * 100000) + k; }
+function clRows() {
+  const list = ctList(), out = [], hqs = new Set(), phs = new Set();
+  for (const l of list) {
+    if (!l || l.id == null) continue;
+    const m = l.hq ? (MORN.get(l.hq) || LEADS.get(l.hq) || null) : null;
+    const phone = ctv(l.phone).split(';')[0].trim(), d = clDig(phone);
+    if (l.hq) hqs.add(l.hq);
+    if (d.length >= 7) phs.add(d.slice(-9));
+    out.push({ k: 'm' + l.id, l, auto: !!l.hq, id: l.hq || '', name: ctv(l.name) || (m && m.name) || '', phone,
+      web: ctv(l.website) || (m && safeUrl(m.website)) || '', addr: ctv(l.address), niche: l.niche || (m && m.niche) || '',
+      place: (m && m.city) || ctv(l.region) || '', tier: (m && m.tier) || '', status: l.status || 'pending',
+      callback: l.callback || '', note: String(l.note || ''), res: l.res || '' });
+  }
+  if (!TEAMM && D.morning) for (const i of D.morning.items) {
+    if (hqs.has(i.id)) continue;
+    const phone = phones(i.phone)[0] || '', d = clDig(phone);
+    if (d.length >= 7 && phs.has(d.slice(-9))) continue;
+    const p = PENDING.get(i.id), done = !!p && p.result !== 'notiz' && p.state !== 'failed';
+    out.push({ k: 'a' + i.id, a: i, auto: true, id: i.id, name: i.name || '', phone, web: safeUrl(i.website) || '',
+      addr: [i.address, i.city].filter(Boolean).join(', '), niche: i.niche || '', place: i.city || '', tier: i.tier || '',
+      status: done ? (RES_ST[p.result] || 'not_int') : 'pending', callback: '', note: '', res: done ? p.result : '', pend: p });
+  }
+  return out;
+}
+const clOpen = (r) => r.status !== 'closed' && r.status !== 'not_int' && (r.status === 'pending' || (!!r.callback && r.callback <= localDate()));
+const clDue = (r) => !!r.callback && r.callback <= localDate() && r.status !== 'closed' && r.status !== 'not_int' && r.status !== 'pending';
+function clState(r) {
+  if (clDue(r)) return 'due';
+  if (clOpen(r)) return 'open';
+  if (r.status === 'closed' || r.status === 'not_int') return 'done';
+  return 'wait';
+}
+function fmtDay(iso) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return iso || '';
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString(TEAMM ? 'en-AU' : 'de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+function clStatusTag(r) {
+  const s = clState(r);
+  if (s === 'due') return `<span class="tag st-due">${LL('Rückruf fällig', 'Callback due')}</span>`;
+  if (r.status === 'pending') return '';
+  const lbl = r.status === 'closed' ? LL('Termin', 'Meeting booked') : r.status === 'interested' ? LL('Interesse', 'Interested')
+    : r.status === 'no_answer' ? LL('Nicht erreicht', 'No answer') : r.res === 'falsch' ? LL('Nummer falsch', 'Wrong number') : LL('Kein Interesse', 'Not interested');
+  return `<span class="tag st-${r.status}">${esc(lbl)}${r.pend && r.pend.state === 'wait' ? LL(', wird gesendet', ', sending') : ''}</span>`;
+}
+const clPhoneText = (p) => /^\+(?!49)/.test(String(p || '').trim()) ? String(p).trim() : fmtPhone(p);
+
+/* Telefon-Hinweise und Anrufzeiten (Australien, Philippinen), gleiche Regeln wie im Lead-Tool */
+function phoneKind(p) {
+  const s = (p || '').split(';')[0].trim(), d = s.replace(/\D/g, '');
+  if (/^\+61/.test(s)) return /^61[45]/.test(d) ? 'mobile' : /^61[2378]/.test(d) ? 'landline' : null;
+  if (/^\+63/.test(s)) return /^639/.test(d) ? 'mobile' : /^63[2-8]/.test(d) ? 'landline' : null;
+  if (/^(1[38]00\d{6}|13\d{4})$/.test(d) && /^1/.test(s)) return 'service';
+  if (/^1800\d{7,8}$/.test(d)) return 'service';
+  if (/^\+64/.test(s)) return /^642/.test(d) ? 'mobile' : /^64[34679]/.test(d) ? 'landline' : null;
+  return null;
+}
+function phoneTag(p) {
+  const k = phoneKind(p); if (!k) return '';
+  const s = String(p || '').trim(), d = s.replace(/\D/g, '');
+  const au = /^\+61/.test(s) || (k === 'service' && /^(1[38]00\d{6}|13\d{4})$/.test(d));
+  const lbl = k === 'mobile' ? (au ? LL('Mobil, DNCR prüfen', 'Mobile, check DNCR') : LL('Mobil', 'Mobile')) : k === 'landline' ? LL('Festnetz', 'Landline') : LL('Firmennummer', 'Business line');
+  const tip = k === 'mobile' ? (au ? LL('Mobilnummer (04xx, +61 4): möglicherweise privat. Nur anrufen, wenn sie klar als Firmennummer veröffentlicht ist, im Zweifel vorher mit dem Do Not Call Register abgleichen.',
+      'Mobile (04xx, +61 4): possibly a private number. Only call it if it is clearly published as the business number, when in doubt check it against the Do Not Call Register first.')
+    : LL('Mobilnummer (09xx, +63 9). Kleine Betriebe auf den Philippinen veröffentlichen oft ein Handy als Firmennummer.', 'Mobile number (09xx, +63 9). Small businesses in the Philippines often publish a mobile as their business number.'))
+    : k === 'service' ? (au ? LL('Australische Firmennummer (13, 1300, 1800), aus dem Ausland meist nicht erreichbar.', 'Australian business number (13, 1300, 1800). Usually cannot be dialled from outside Australia, look for another number.')
+      : LL('Gratisnummer (1800), meist nur aus dem Inland erreichbar.', 'Toll free number (1800), usually only reachable from inside the country.'))
+    : LL('Festnetz', 'Landline');
+  return ` <span class="pk pk-${k}" title="${esc(tip)}">${esc(lbl)}</span>`;
+}
+const AU_STATES = { 'New South Wales': ['NSW', 'Australia/Sydney'], 'Victoria': ['VIC', 'Australia/Melbourne'], 'Queensland': ['QLD', 'Australia/Brisbane'],
+  'Western Australia': ['WA', 'Australia/Perth'], 'South Australia': ['SA', 'Australia/Adelaide'], 'Tasmania': ['TAS', 'Australia/Hobart'],
+  'Australian Capital Territory': ['ACT', 'Australia/Sydney'], 'Northern Territory': ['NT', 'Australia/Darwin'] };
+const AU_BY_ABBR = Object.fromEntries(Object.entries(AU_STATES).map(([k, v]) => [v[0], k]));
+function auState(l) {
+  if (l.region && AU_STATES[l.region]) return l.region;
+  const a = String(l.address || ''), ab = a.match(/\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b/);
+  if (ab) return AU_BY_ABBR[ab[1]];
+  const pcs = a.match(/\b\d{4}\b/g);
+  if (pcs) {
+    const pc = +pcs[pcs.length - 1];
+    if (pc >= 800 && pc <= 899) return 'Northern Territory';
+    if ((pc >= 2600 && pc <= 2618) || (pc >= 2900 && pc <= 2920)) return 'Australian Capital Territory';
+    if (pc >= 2000 && pc <= 2999) return 'New South Wales';
+    if (pc >= 3000 && pc <= 3999) return 'Victoria';
+    if (pc >= 4000 && pc <= 4999) return 'Queensland';
+    if (pc >= 5000 && pc <= 5999) return 'South Australia';
+    if (pc >= 6000 && pc <= 6999) return 'Western Australia';
+    if (pc >= 7000 && pc <= 7999) return 'Tasmania';
+  }
+  const d = String(l.phone || '').replace(/\D/g, '');
+  return /^612/.test(d) ? 'New South Wales' : /^613/.test(d) ? 'Victoria' : /^617/.test(d) ? 'Queensland' : '';
+}
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function callHours(l, now) {
+  const ph = String(l.phone || '').trim();
+  let abbr, tz, isPh = false;
+  if (l.cc === 'ph' || /^\+63/.test(ph)) { abbr = 'PHT'; tz = 'Asia/Manila'; isPh = true; }
+  else if (l.cc === 'au' || /^\+61/.test(ph)) { const st = auState(l); if (!st) return { unknown: true }; [abbr, tz] = AU_STATES[st]; }
+  else return null;
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now || new Date()).map(x => [x.type, x.value]));
+  const day = WD.indexOf(p.weekday), h = +p.hour;
+  const open = isPh ? (x) => x >= 1 && x <= 5 ? [9, 18] : x === 6 ? [9, 12] : null : (x) => x >= 1 && x <= 5 ? [9, 20] : x === 6 ? [9, 17] : null;
+  const w = open(day), ok = !!w && h >= w[0] && h < w[1];
+  let next = '';
+  if (!ok) { if (w && h < w[0]) next = WD[day] + ' 9:00'; else { let x = (day + 1) % 7; while (!open(x)) x = (x + 1) % 7; next = WD[x] + ' 9:00'; } }
+  return { abbr, isPh, ok, time: WD[day] + ' ' + p.hour + ':' + p.minute, next };
+}
+function hoursTag(l) {
+  const h = callHours(l); if (!h) return '';
+  const tipAu = LL('Ortszeit des Betriebs. Anrufzeiten: Mo bis Fr 9 bis 20 Uhr, Sa 9 bis 17 Uhr, nie sonntags oder an Feiertagen. Feiertage prüft das Tool nicht.',
+    'Local time of the business. Calling hours: Monday to Friday 9 am to 8 pm, Saturday 9 am to 5 pm, never on Sundays or public holidays. Public holidays are not checked here.');
+  const tipPh = LL('Ortszeit in philippinischer Zeit (PHT). Übliche Geschäftszeiten: Mo bis Fr 9 bis 18 Uhr, Sa 9 bis 12 Uhr. Feiertage prüft das Tool nicht.',
+    'Local time in Philippine Time (PHT). Usual business hours: Monday to Friday 9 am to 6 pm, Saturday 9 am to 12 noon. Public holidays are not checked here.');
+  if (h.unknown) return ` <span class="pk hrs unk" data-hk="1" title="${esc(tipAu)}">${LL('Bundesstaat unbekannt, Ortszeit prüfen', 'State unknown, check local time')}</span>`;
+  const txt = `${h.abbr} ${h.time}, ` + (h.ok ? LL('Anruf ok', 'OK to call') : LL('jetzt nicht anrufen', 'no calls now'));
+  return ` <span class="pk hrs ${h.ok ? 'ok' : 'no'}" data-hk="1" title="${esc((h.isPh ? tipPh : tipAu) + (h.next ? ' ' + LL('Nächstes Fenster: ', 'Next window: ') + h.next : ''))}">${esc(txt)}</span>`;
+}
+const clLead = (r) => r.l ? { ...r.l, phone: r.phone } : { phone: r.phone, address: r.addr };
+
+/* Filter, Liste */
+const FC0 = { q: '', src: '', st: 'open', niche: '', place: '', web: '' };
+let FC = (() => { try { return { ...FC0, ...JSON.parse(store.get('akq-cl-f') || '{}') }; } catch (_) { return { ...FC0 }; } })();
+let clShown = 40, CL_OPEN = new Set(), CL_DIRTY = false;
+function clFails(r, Q) {
+  const f = [];
+  if (FC.src && (FC.src === 'auto') !== r.auto) f.push('src');
+  if (FC.st && FC.st !== 'all' && clState(r) !== FC.st && !(FC.st === 'open' && clState(r) === 'due')) f.push('st');
+  if (FC.niche && (r.niche || '-') !== FC.niche) f.push('niche');
+  if (FC.place && (r.place || '-') !== FC.place) f.push('place');
+  if (FC.web && (FC.web === 'none') !== !r.web) f.push('web');
+  if (Q && !Q(r)) f.push('q');
+  return f;
+}
+function clQuery() {
+  const q = String(FC.q || '').trim().toLowerCase(); if (!q) return null;
+  const dg = q.replace(/\D/g, ''), words = q.split(/\s+/);
+  return (r) => {
+    if (dg.length >= 4 && /^[\d\s+()/-]+$/.test(q)) return clDig(r.phone).includes(dg.replace(/^0/, ''));
+    const h = (r.name + ' ' + r.addr + ' ' + r.place + ' ' + r.niche + ' ' + (r.niche && !TEAMM ? nl(r.niche) : '') + ' ' + r.note + ' ' + r.web).toLowerCase();
+    return words.every(w => h.includes(w));
+  };
+}
+function clSort(a, b) {
+  const sa = clState(a), sb = clState(b);
+  if ((sa === 'due') !== (sb === 'due')) return sa === 'due' ? -1 : 1;
+  if (sa === 'due') return a.callback < b.callback ? -1 : a.callback > b.callback ? 1 : 0;
+  return 0;
+}
+function clFiltered(rows) {
+  const Q = clQuery();
+  return (rows || clRows()).filter(r => !clFails(r, Q).length).sort(clSort);
+}
+function ctCount() {
+  const el = $('#n-anrufen'); if (!el || !D) return;
+  let n = 0; try { n = clRows().filter(clOpen).length; } catch (_) { n = 0; }
+  el.textContent = n ? num(n) : '';
+}
+function clFrame() {
+  const sel = (f, label) => `<select data-fc="${f}" aria-label="${esc(label)}"></select>`;
+  return `<div class="summary" id="cl-sum"></div>
+    <div class="filters">
+      <input type="search" data-fc="q" value="${esc(FC.q)}" placeholder="${LL('Suchen: Name, Ort, Telefon, Notiz', 'Search: name, place, phone, note')}" aria-label="${LL('Suchen', 'Search')}" enterkeyhint="search" autocomplete="off">
+      ${TEAMM ? '' : sel('src', 'Quelle')}${sel('st', LL('Stand', 'Status'))}${sel('niche', LL('Branche', 'Business type'))}${sel('place', LL('Ort', 'Region'))}${sel('web', 'Website')}
+    </div>
+    <div class="resbar"><span id="cl-count"></span><span class="sp"></span>
+      <button type="button" id="cl-call" class="primary" data-c="call">${LL('Anrufen starten', 'Start calling')}</button>
+      <button type="button" id="cl-pdf" data-c="pdf" title="${LL('Gefilterte Liste als Anrufliste zum Ausdrucken oder als PDF', 'The filtered list as a printable call sheet or PDF')}">${LL('PDF erstellen', 'Create PDF')}</button>
+      <button type="button" data-c="csv" title="${LL('Gefilterte Liste als CSV für Excel', 'The filtered list as CSV for Excel or Numbers')}">CSV</button></div>
+    <div class="sync-note" id="sync-note"></div>
+    <div id="cl-list"></div>
+    <div class="pager"><button type="button" id="cl-more" data-c="more" hidden></button></div>`;
+}
+function clFacets(rows) {
+  const Q = clQuery(), dims = ['src', 'st', 'niche', 'place', 'web'], c = {};
+  for (const d of dims) c[d] = new Map();
+  const val = (r, d) => d === 'src' ? [r.auto ? 'auto' : 'manual'] : d === 'st' ? (clState(r) === 'due' ? ['due', 'open'] : [clState(r)])
+    : d === 'web' ? [r.web ? 'has' : 'none'] : [r[d] || '-'];
+  for (const r of rows) {
+    const f = clFails(r, Q); if (f.length > 1) continue;
+    for (const d of dims) if (!f.length || f[0] === d) { c[d].set('', (c[d].get('') || 0) + 1); for (const v of val(r, d)) c[d].set(v, (c[d].get(v) || 0) + 1); }
+  }
+  return c;
+}
+function clFill(f, opts, counts, all) {
+  const s = $(`#t-anrufen select[data-fc="${f}"]`); if (!s) return;
+  const cur = FC[f], n = (v) => counts.get(v) || 0;
+  const list = [{ v: all[0], label: all[1] }, ...opts.filter(o => n(o.v) || o.v === cur)];
+  s.innerHTML = list.map(o => `<option value="${esc(o.v)}"${o.v === cur ? ' selected' : ''}>${esc(o.label)}${o.v === 'all' || o.v === '' ? ` (${num(n(''))})` : ` (${num(n(o.v))})`}</option>`).join('');
+}
+function clDraw() {
+  const el = $('#t-anrufen'); if (!el || !D) return;
+  if (!el.dataset.built) { el.innerHTML = clFrame(); el.dataset.built = '1'; }
+  const act = document.activeElement;
+  if (act && act.closest && act.closest('#cl-list') && /^(TEXTAREA|INPUT)$/.test(act.tagName)) { CL_DIRTY = true; return; }
+  CL_DIRTY = false;
+  const rows = clRows(), list = clFiltered(rows), c = clFacets(rows);
+  const nAuto = rows.filter(r => r.auto).length, nMan = rows.length - nAuto;
+  $('#cl-sum').textContent = TEAMM ? '' : `Stand ${fmtDate(D.generated_at)} · ${num(nAuto)} automatisch gescannt · ${num(nMan)} selbst gesucht`;
+  if (!TEAMM) clFill('src', [{ v: 'auto', label: 'Automatischer Scan' }, { v: 'manual', label: 'Manuelle Suche' }], c.src, ['', 'Alle Quellen']);
+  clFill('st', [{ v: 'open', label: LL('Offen', 'To call') }, { v: 'due', label: LL('Rückruf fällig', 'Callback due') }, { v: 'wait', label: LL('Rückruf später', 'Callback later') }, { v: 'done', label: LL('Erledigt', 'Done') }],
+    new Map([...c.st, ['all', c.st.get('') || 0]]), ['all', LL('Alle Stände', 'Any status')]);
+  const niches = [...c.niche.keys()].filter(Boolean).sort((a, b) => COLL.compare(a === '-' ? '~' : nlx(a), b === '-' ? '~' : nlx(b)));
+  clFill('niche', niches.map(v => ({ v, label: v === '-' ? LL('ohne Branche', 'no type') : nlx(v) })), c.niche, ['', LL('Alle Branchen', 'All business types')]);
+  const places = [...c.place.keys()].filter(Boolean).sort((a, b) => COLL.compare(a === '-' ? '~' : a, b === '-' ? '~' : b));
+  clFill('place', places.map(v => ({ v, label: v === '-' ? LL('ohne Ort', 'no region') : v })), c.place, ['', LL('Alle Orte', 'All regions')]);
+  clFill('web', [{ v: 'none', label: LL('Ohne Website', 'No website') }, { v: 'has', label: LL('Mit Website', 'Has website') }], c.web, ['', LL('Website egal', 'Website: any')]);
+  const callable = list.filter(r => clOpen(r) && r.phone).length;
+  $('#cl-count').textContent = `${num(list.length)} ${LL(list.length === 1 ? 'Eintrag' : 'Einträge', list.length === 1 ? 'business' : 'businesses')}` + (callable !== list.length ? LL(`, ${num(callable)} jetzt anrufbar`, `, ${num(callable)} to call`) : '');
+  $('#cl-call').disabled = !callable;
+  const box = $('#cl-list'), more = $('#cl-more');
+  if (!list.length) {
+    box.innerHTML = rows.length ? `<div class="empty">${LL('Nichts in dieser Auswahl.', 'Nothing in this selection.')}<br><button type="button" data-c="reset">${LL('Filter zurücksetzen', 'Reset filters')}</button></div>`
+      : `<div class="empty">${LL('Noch keine Einträge. Oben auf „Unternehmen finden“ klicken.', 'No businesses yet. Click Find businesses at the top.')}<br><button type="button" class="primary" data-c="find">${LL('Unternehmen finden', 'Find businesses')}</button></div>`;
+    more.hidden = true;
+  } else {
+    box.innerHTML = list.slice(0, clShown).map(clCard).join('');
+    const rest = list.length - clShown; more.hidden = rest <= 0;
+    more.textContent = LL(`${num(Math.min(40, rest))} weitere zeigen`, `Show ${num(Math.min(40, rest))} more`) + ` (${num(Math.min(clShown, list.length))} / ${num(list.length)})`;
+  }
+  if (!TEAMM) updateSyncNote();
+  ctCount();
+}
+const nlx = (k) => TEAMM ? String(k || '') : nl(k);
+function clCard(r) {
+  const mi = r.id ? MORN.get(r.id) : null, fs = (mi && mi.findings) || [];
+  const where = r.addr || r.place;
+  const open = CL_OPEN.has(r.k);
+  const reps = !TEAMM && r.id && D.reports && D.reports[r.id], link = !TEAMM && r.id && D.links && D.links[r.id];
+  const note = r.note.trim();
+  return `<div class="card cl${clOpen(r) ? '' : ' done'}${open ? ' open-res' : ''}" data-k="${esc(r.k)}">
+    <div class="hd"><div><div class="nm">${esc(r.name)}</div><div class="mt">${esc([where || LL('ohne Adresse', 'no address'), r.niche ? nlx(r.niche) : ''].filter(Boolean).join(' · '))}</div></div>
+      <div class="tags">${clStatusTag(r)}${r.tier ? `<span class="tag ${TIER_CLASS[r.tier] || ''}">${esc(r.tier)}</span>` : ''}${TEAMM ? '' : `<span class="tag src">${r.auto ? 'Scan' : 'Suche'}</span>`}</div></div>
+    <div class="contact">${r.phone ? `<span><a class="tel" href="${esc(telHref(r.phone))}">${esc(clPhoneText(r.phone))}</a>${phoneTag(r.phone)}${hoursTag(clLead(r))}</span>` : `<span class="muted">${LL('keine Nummer', 'no number')}</span>`}
+      ${r.web ? `<span><span class="k">Web</span><a href="${esc(r.web)}" target="_blank" rel="noopener noreferrer">${esc(host(r.web).slice(0, 40))}</a></span>` : `<span class="muted">${LL('keine Website', 'no website')}</span>`}
+      ${r.callback && r.status !== 'pending' ? `<span class="${clDue(r) ? 'bad' : 'muted'}">${LL('Rückruf', 'Callback')} ${esc(fmtDay(r.callback))}</span>` : ''}</div>
+    ${mi && mi.opener ? `<div class="opener">${esc(mi.opener)}</div>` : ''}
+    ${fs.length ? `<div class="finds">${fs.slice(0, 2).map(f => `<div><b>${esc(f.title)}</b><small>${esc(f.evidence)}</small></div>`).join('')}</div>` : ''}
+    ${note && !open ? `<div class="cl-note">${esc(note.length > 240 ? note.slice(0, 240) + ' …' : note)}</div>` : ''}
+    <div class="row">${r.phone ? `<a class="btn call" href="${esc(telHref(r.phone))}">${LL('Anrufen', 'Call')}</a>` : ''}
+      <button type="button" class="primary" data-c="res" aria-expanded="${open}">${LL('Ergebnis', 'Log result')}</button>
+      ${reps ? '<button type="button" data-c="report">Prüfbericht</button>' : ''}${link ? '<button type="button" data-c="send">Bericht senden</button>' : ''}
+      ${mi && mi.opener ? '<button type="button" data-c="copy">Einstieg kopieren</button>' : ''}
+      ${r.l ? `<button type="button" data-c="del" class="quiet">${LL('Entfernen', 'Remove')}</button>` : ''}</div>
+    <div class="res">${clResHtml(r)}</div></div>`;
+}
+function clResHtml(r) {
+  return `<textarea aria-label="${LL('Notiz', 'Note')}" placeholder="${esc(LL('Notiz: Ansprechpartner, was gesagt wurde, Termin mit Tag und Uhrzeit', "Note: owner's name, what they said, meeting day and time"))}">${esc(r.note)}</textarea>
+    <div class="row cl-cb"><label>${LL('Rückruf am', 'Callback on')} <input type="date" data-c="cb" value="${esc(r.callback)}"></label></div>
+    <div class="row cl-out">
+      <button type="button" class="good" data-r="termin">${LL('Termin', 'Meeting booked')}</button>
+      <button type="button" data-r="interesse">${LL('Interesse', 'Interested')}</button>
+      <button type="button" data-r="nicht_erreicht">${LL('Nicht erreicht', 'No answer')}</button>
+      <button type="button" class="bad" data-r="kein_interesse">${LL('Kein Interesse', 'Not interested')}</button>
+      <button type="button" class="bad" data-r="falsch">${LL('Nummer falsch', 'Wrong number')}</button>
+      <button type="button" data-r="notiz">${LL('Nur Notiz speichern', 'Save note only')}</button></div>`;
+}
+const RES_TXT = { termin: ['Termin', 'Meeting booked'], interesse: ['Interesse', 'Interested'], nicht_erreicht: ['Nicht erreicht', 'No answer'],
+  kein_interesse: ['Kein Interesse', 'Not interested'], falsch: ['Nummer falsch', 'Wrong number'], notiz: ['Notiz', 'Note'] };
+function clApply(k, r, note, cb) {
+  const row = clRows().find(x => x.k === k); if (!row) return toast(LL('Eintrag nicht mehr da', 'This entry is gone'));
+  note = String(note ?? row.note); cb = String(cb ?? row.callback);
+  if (r === 'notiz' && note === row.note && cb === row.callback) return toast(LL('Nichts geändert', 'Nothing changed'));
+  const list = ctList();
+  let l = row.l ? list.find(x => x.id === row.l.id) : null, created = false;
+  if (!l) {
+    if (!row.a) return toast(LL('Eintrag nicht mehr da', 'This entry is gone'));
+    const i = row.a, tier = i.tier || '';
+    l = { id: ctNewId(), name: i.name, phone: row.phone, website: row.web, email: (D.mails || {})[i.id] || '', address: row.addr,
+      site: tier === 'Keine eigene Website' || !row.web ? 'none' : (tier === 'Website kaputt' || tier === 'Grobe Mängel') ? 'bad' : 'unknown',
+      status: 'pending', note: '', callback: '', touched: '', emailGuess: false, hq: i.id, niche: i.niche || '' };
+    list.push(l); created = true;
+    // Ausgangslage fuer den Abgleich: leer, damit Ergebnis und Notiz gemeldet werden
+    if (!TEAMM) { const sent = lsJ(CT_SENT) || {}; sent['e' + l.id] = { status: 'pending', note: '', callback: '' }; store.set(CT_SENT, JSON.stringify(sent)); }
+  }
+  const before = { ...l }, today = localDate();
+  l.note = note; l.callback = cb;
+  if (RES_ST[r]) {
+    l.status = RES_ST[r]; l.touched = today;
+    if (r === 'falsch') l.res = 'falsch'; else delete l.res;
+    if ((l.status === 'no_answer' || l.status === 'interested') && (!l.callback || l.callback <= today)) {
+      const d = new Date(); d.setDate(d.getDate() + (l.status === 'no_answer' ? 2 : 5)); l.callback = d.toISOString().slice(0, 10);
+    }
+  }
+  if (!ctSave(list)) return;
+  CL_OPEN.delete(k);
+  clearTimeout(ctTimer); ctTimer = setTimeout(ctSync, UNDO_MS + 300);
+  const id = l.id;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  clDraw(); if (CM) cmDraw();
+  toast(LL(RES_TXT[r][0], RES_TXT[r][1]) + LL(' eingetragen', ' saved'), { label: LL('Rückgängig', 'Undo'), fn: () => clUndo(id, created ? null : before) }, UNDO_MS);
+  if (!TEAMM && (r === 'interesse' || r === 'termin') && l.hq && D.links && D.links[l.hq]) setTimeout(() => openSend(l.hq), 400);
+}
+function clUndo(id, before) {
+  const list = ctList(), i = list.findIndex(x => x.id === id); if (i < 0) return;
+  if (before) list[i] = before; else list.splice(i, 1);
+  clearTimeout(ctTimer); ctSave(list); clDraw(); if (CM) cmDraw(); toast(LL('Zurückgenommen', 'Undone'));
+}
+function clDel(k) {
+  const row = clRows().find(x => x.k === k); if (!row || !row.l) return;
+  const list = ctList(), i = list.findIndex(x => x.id === row.l.id); if (i < 0) return;
+  const [gone] = list.splice(i, 1);
+  if (!ctSave(list)) return;
+  clDraw();
+  toast(LL(`„${row.name}“ entfernt`, `Removed "${row.name}"`), { label: LL('Rückgängig', 'Undo'), fn: () => { const L = ctList(); L.splice(Math.min(i, L.length), 0, gone); ctSave(L); clDraw(); } }, UNDO_MS);
+}
+function clCsv() {
+  const list = clFiltered();
+  const st = (r) => clState(r) === 'due' ? LL('Rückruf fällig', 'Callback due') : r.status === 'pending' ? LL('Offen', 'To call') : (RES_TXT[r.res || ({ closed: 'termin', interested: 'interesse', no_answer: 'nicht_erreicht', not_int: 'kein_interesse' })[r.status]] || ['', ''])[TEAMM ? 1 : 0];
+  downloadCsv(LL('Anrufliste', 'Call list'), TEAMM ? ['Business', 'Phone', 'Address', 'Region', 'Type', 'Website', 'Status', 'Callback', 'Note']
+    : ['Firma', 'Telefon', 'Adresse', 'Ort', 'Branche', 'Website', 'Quelle', 'Stand', 'Rückruf', 'Notiz'],
+    list.map(r => TEAMM ? [r.name, r.phone, r.addr, r.place, r.niche, r.web, st(r), r.callback, r.note]
+      : [r.name, clPhoneText(r.phone), r.addr, r.place, r.niche ? nl(r.niche) : '', r.web, r.auto ? 'Automatischer Scan' : 'Manuelle Suche', st(r), r.callback, r.note]));
+}
+function clSetF(f, v) { FC[f] = v; store.set('akq-cl-f', JSON.stringify({ ...FC, q: '' })); clShown = 40; clDraw(); }
+$('#t-anrufen').addEventListener('input', (e) => {
+  const f = e.target.dataset && e.target.dataset.fc; if (!f) return;
+  if (f === 'q') { FC.q = e.target.value; clearTimeout(qTimer); qTimer = setTimeout(() => { clShown = 40; clDraw(); }, 150); }
+  else clSetF(f, e.target.value);
+});
+function clCardAct(e) {
+  const b = e.target.closest('button,input[data-c]'); if (!b || !D) return;
+  const c = b.dataset.c, card = b.closest('.card[data-k]');
+  if (b.dataset.r && card) return clApply(card.dataset.k, b.dataset.r, card.querySelector('textarea').value, card.querySelector('input[data-c="cb"]').value);
+  if (!c || c === 'cb') return;
+  if (c === 'call') return cmStart();
+  if (c === 'pdf') return openPdf('liste');
+  if (c === 'csv') return clCsv();
+  if (c === 'more') { clShown += 40; return clDraw(); }
+  if (c === 'reset') { FC = { ...FC0 }; store.set('akq-cl-f', '{}'); const el = $('#t-anrufen'); el.dataset.built = ''; return clDraw(); }
+  if (c === 'find') return toolOpen('find');
+  if (c === 'cm-close') return cmClose();
+  if (c === 'cm-skip') { if (CM && CM.cur) CM.skip.add(CM.cur); return cmDraw(); }
+  if (!card) return;
+  const k = card.dataset.k, row = clRows().find(x => x.k === k); if (!row) return;
+  if (c === 'res') {
+    const open = card.classList.toggle('open-res'); b.setAttribute('aria-expanded', open);
+    if (open) CL_OPEN.add(k); else CL_OPEN.delete(k);
+    const n = card.querySelector('.cl-note'); if (n) n.hidden = open;
+    if (open) card.querySelector('.res textarea').focus();
+    return;
+  }
+  if (c === 'del') return clDel(k);
+  if (c === 'copy') { const mi = MORN.get(row.id); return mi && copyText(mi.opener, 'Einstieg kopiert'); }
+  if (c === 'send') return openSend(row.id);
+  if (c === 'report') return openReport(row.id);
+}
+$('#t-anrufen').addEventListener('click', clCardAct);
+$('#t-anrufen').addEventListener('focusout', () => setTimeout(() => { if (CL_DIRTY && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#cl-list'))) clDraw(); }, 50));
+// Ortszeiten jede Minute auffrischen, ohne die Liste neu zu zeichnen (Eingaben bleiben)
+setInterval(() => {
+  if (!D) return;
+  const rows = new Map(clRows().map(r => [r.k, r]));
+  $$('[data-hk]').forEach(el => {
+    const card = el.closest('[data-k]'), r = card && rows.get(card.dataset.k); if (!r) return;
+    const tmp = document.createElement('div'); tmp.innerHTML = hoursTag(clLead(r));
+    const n = tmp.querySelector('.pk'); if (n) { el.className = n.className; el.textContent = n.textContent; el.title = n.title; }
+  });
+}, 60000);
+
+/* Anrufmodus: ein Betrieb nach dem anderen, aus der gefilterten Liste */
+let CM = null;
+function cmStart() {
+  const q = clFiltered().filter(r => clOpen(r) && r.phone);
+  if (!q.length) return toast(LL('Keine offenen Anrufe in dieser Auswahl', 'No open calls in this selection'));
+  CM = { keys: q.map(r => r.k), skip: new Set(), cur: null };
+  $('#cm').hidden = false; document.body.classList.add('noscroll');
+  cmDraw();
+}
+function cmClose() { CM = null; $('#cm').hidden = true; document.body.classList.remove('noscroll'); clDraw(); }
+function cmDraw() {
+  if (!CM) return;
+  const box = $('#cm-box'), rows = new Map(clRows().map(r => [r.k, r]));
+  const left = CM.keys.filter(k => !CM.skip.has(k) && rows.has(k) && clOpen(rows.get(k)));
+  const r = left.length ? rows.get(left[0]) : null;
+  const top = `<div class="cm-top"><b>${LL('Anrufen', 'Calling')}</b><span>${r ? LL(`noch ${num(left.length)} von ${num(CM.keys.length)}`, `${num(left.length)} of ${num(CM.keys.length)} left`) : ''}</span><span class="sp"></span>
+    ${r ? `<button type="button" data-c="cm-skip">${LL('Überspringen', 'Skip')}</button>` : ''}<button type="button" data-c="cm-close">${LL('Schließen', 'Close')}</button></div>`;
+  if (!r) { CM.cur = null; box.innerHTML = top + `<div class="empty">${LL('Alle Anrufe dieser Auswahl sind erledigt.', 'All calls in this selection are done.')}</div>`; return; }
+  CM.cur = r.k;
+  const mi = r.id ? MORN.get(r.id) : null, fs = (mi && mi.findings) || [];
+  box.innerHTML = top + `<div class="card cm-card open-res" data-k="${esc(r.k)}">
+    <div class="hd"><div><div class="nm">${esc(r.name)}</div><div class="mt">${esc([r.addr || r.place, r.niche ? nlx(r.niche) : ''].filter(Boolean).join(' · '))}</div></div><div class="tags">${clStatusTag(r)}</div></div>
+    <a class="cm-tel" href="${esc(telHref(r.phone))}">${esc(clPhoneText(r.phone))}</a>
+    <div class="cm-tags">${phoneTag(r.phone)}${hoursTag(clLead(r))}</div>
+    <div class="contact">${r.web ? `<span><span class="k">Web</span><a href="${esc(r.web)}" target="_blank" rel="noopener noreferrer">${esc(host(r.web).slice(0, 50))}</a></span>` : `<span class="muted">${LL('keine eigene Website', 'no website of their own')}</span>`}
+      ${r.callback && r.status !== 'pending' ? `<span class="muted">${LL('Rückruf', 'Callback')} ${esc(fmtDay(r.callback))}</span>` : ''}</div>
+    ${mi && mi.opener ? `<div class="opener">${esc(mi.opener)}</div>` : ''}
+    ${fs.length ? `<div class="finds">${fs.slice(0, 3).map(f => `<div><b>${esc(f.title)}</b><small>${esc(f.evidence)}</small></div>`).join('')}</div>` : ''}
+    <div class="res">${clResHtml(r)}</div></div>`;
+}
+$('#cm').addEventListener('click', clCardAct);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && CM && !SHEET && !/^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)) cmClose(); });
+
+/* Unternehmen finden: die Suche des Lead-Tools als Fenster (gleiche Herkunft, gleiche Anrufliste im Browser) */
+function toolOpen(what) {
+  const t = $('#tool'); t.hidden = false; document.body.classList.add('noscroll');
+  const f = $('#ct-frame'); if (!f.getAttribute('src')) f.src = CT_URL;
+  const go = (n) => { const w = ctWin(); if (w) { if (what === 'phone' && w.openPhone) w.openPhone(); } else if (n < 80) setTimeout(() => go(n + 1), 150); };
+  go(0);
+}
+function toolClose() {
+  $('#tool').hidden = true; if (!CM) document.body.classList.remove('noscroll');
+  try { const w = ctWin(); if (w && w.closePhone) w.closePhone(); } catch (_) {}
+  clDraw();
+}
+$('#tool-x').addEventListener('click', toolClose);
+$('#b-find').addEventListener('click', () => { if (TAB !== 'anrufen') setTab('anrufen'); toolOpen('find'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#tool').hidden) toolClose(); });
+
+/* ==================================================================
+   Get started: gefuehrte Einfuehrung NUR im Teamprofil (Bianca). Zeigt im echten Tool auf die echten
+   Elemente (auch im eingebetteten Lead-Tool, gleiche Herkunft), merkt sich den Fortschritt im Browser
+   (akq-tour), hakt Schritte selbst ab, sobald sie erledigt sind, und laesst sich jederzeit pausieren.
+   Fuer Justin wird nichts davon gebaut: tourInit() laeuft nur aus showTeam().
+================================================================== */
+const TOUR_KEY = 'akq-tour';
+let TOUR = null, TOUR_OPEN = false, TOUR_TICK = null, TOUR_LIST = false, TOUR_EL = null, TOUR_NEXT_T = null;
+function tourLoad() {
+  let t; try { t = Object.assign({ i: 0, done: {}, seen: 0 }, JSON.parse(store.get(TOUR_KEY) || '{}')); } catch (_) { t = { i: 0, done: {}, seen: 0 }; }
+  // Umzug vom alten Ablauf (11 Schritte, ohne PDF): Erledigtes bleibt (nach ID), die Position zeigt auf den ersten noch offenen Schritt
+  if (t.v !== 2) {
+    const OLD = ['hello', 'iphone', 'test', 'find', 'search', 'add', 'labels', 'call', 'log', 'results', 'scripts'];
+    const ids = TOUR_STEPS.map(s => s.id), open = ids.findIndex(id => !t.done[id]);
+    t.i = open >= 0 ? open : Math.max(0, ids.indexOf(OLD[t.i] || ''));
+    t.v = 2;
+    try { store.set(TOUR_KEY, JSON.stringify(t)); } catch (_) {}
+  }
+  return t;
+}
+function tourSave() { store.set(TOUR_KEY, JSON.stringify(TOUR)); tourBtn(); }
+function ctD() { try { return $('#ct-frame').contentDocument; } catch (_) { return null; } }
+function ctW() { try { return $('#ct-frame').contentWindow; } catch (_) { return null; } }
+function shown(el) { if (!el) return null; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? el : null; }
+function ctV(sel) { const d = ctD(); return d ? shown(d.querySelector(sel)) : null; }
+function lsJ(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }
+const tLeads = () => lsJ('call-tracker-leads-v1') || [];
+const tStaged = () => lsJ('call-tracker-staging-v1') || [];
+const tPhone = () => lsJ('call-tracker-phone') || {};
+const tFinderOpen = () => !!ctV('#finder');
+const tCallOpen = () => !!ctV('#callmode.open .cm-card') || !!ctV('#callmode.open .cm-empty');
+function tName() { return (TEAMM && TEAMM.name) || 'there'; }
+
+const toolOn = () => !$('#tool').hidden;
+const cmOn = () => !$('#cm').hidden;
+const TOUR_STEPS = [
+  { id: 'hello', title: () => `Welcome, ${esc(tName())}!`, next: "Let's start",
+    body: () => `<p>This short tour walks you through your call tool, right here in the real tool. It points at each button, so you can follow along and click as you go.</p>
+      <p>Your setup: you work from <b>Cebu</b> on your <b>MacBook</b>, your calls run through your <b>iPhone</b>, and you call businesses in <b>Australia</b> and the <b>Philippines</b>. When someone says yes, you <b>book a video call</b> and run it yourself.</p>
+      <p>Everything is on one page: your <b>call list</b>, the <b>search</b> for new businesses, <b>PDF</b> call sheets and the <b>call mode</b>. You can stop any time with <b>Pause</b>, the blue <b>Get started</b> button brings you back.</p>` },
+  { id: 'iphone', title: () => 'Connect your iPhone and MacBook', next: 'Done, both are set', target: () => $('#b-phone'),
+    body: () => `<p>Once, so a click on a number on your MacBook rings through your iPhone:</p>
+      <ol><li>Both use the <b>same Apple Account</b> and the <b>same Wi-Fi</b>, Bluetooth is on.</li>
+      <li><b>iPhone:</b> Settings, Apps, Phone, <b>Calls on Other Devices</b>. Turn it on and tick your MacBook.</li>
+      <li><b>MacBook:</b> open <b>FaceTime</b>, in the menu bar FaceTime, Settings, tick <b>Calls from iPhone</b>.</li></ol>` },
+  { id: 'test', title: () => 'Test the connection', next: 'The test worked',
+    target: () => ctV('#phone-setup.open .ph-testrow button') || ctV('#phone-setup.open') || $('#b-phone'),
+    act: () => ({ label: 'Open phone setup', fn: () => toolOpen('phone'), hide: !!ctV('#phone-setup.open') }),
+    state: () => { const p = tPhone(); return ctV('#phone-setup.open') ? (p.kind === 'iphone' && p.number ? 'Now click Test now. If your Mac offers to call through your iPhone, it works. Just cancel the call.' : 'Choose iPhone and enter your own number.') : 'Click Phone setup at the top.'; },
+    body: () => `<ol><li>Click <b>Phone setup</b> at the top.</li><li>Choose <b>iPhone</b> and type your own number.</li><li>Click <b>Test now</b>. If the Mac offers to call through your iPhone, everything works. Cancel the call.</li><li>Close the window with <b>Done</b> at the top right.</li></ol>` },
+  { id: 'find', title: () => 'Open the business search', auto: toolOn,
+    target: () => $('#b-find'), act: () => ({ label: 'Open it for me', fn: () => toolOpen('find'), hide: toolOn() }),
+    body: () => `<p>Click <b>Find businesses</b> at the top. The search opens in a window over your call list.</p>` },
+  { id: 'search', title: () => 'Your first search', auto: () => tStaged().length > 0,
+    target: () => ctV('#finder .finder-form') || $('#b-find'),
+    act: () => ({ label: 'Open the search', fn: () => toolOpen('find'), hide: toolOn() }),
+    state: () => toolOn() ? 'Waiting for your search results.' : 'Open Find businesses first.',
+    body: () => `<ol><li><b>Country:</b> Australia or Philippines.</li><li><b>State or region</b>, then a <b>city</b> (for example Brisbane, or Cebu City).</li>
+      <li><b>Business type</b>, for example plumber, electrician, café, hair salon.</li><li>Click <b>Search</b>. Bigger cities take a few seconds.</li></ol>` },
+  { id: 'add', title: () => 'Put businesses on your list', auto: () => tLeads().length > 0,
+    target: () => ctV('#f-addall') || ctV('#staging-wrap') || $('#b-find'),
+    act: () => ({ label: 'Open the search', fn: () => toolOpen('find'), hide: toolOn() }),
+    body: () => `<p>The best leads have no website of their own: use the filters <b>No website</b> and <b>Social media / portal only</b>. <b>No mobile numbers</b> leaves out numbers that may be private.</p>
+      <p>Next to the blue <b>Add</b> button you choose <b>At most</b> 25, 50 or 100, so your list stays a size you can call. Then click <b>Add</b>, and close the window with <b>Done</b>.</p>`,
+    state: () => tStaged().length ? 'Waiting for you to add businesses.' : 'Run a search first.' },
+  { id: 'labels', title: () => 'Your call list and the labels', next: 'Got it',
+    target: () => $('#cl-list .hrs') || $('#cl-list .pk') || $('#cl-list'),
+    body: () => `<p>All your businesses are in one list. The filters on top narrow it down: status, business type, region, website.</p><ul>
+      <li><b>Local time:</b> for example "QLD Fri 10:42, OK to call" or "PHT Fri 15:03, OK to call". Only call when it says OK. Australia: Mon to Fri 9 am to 8 pm, Sat 9 am to 5 pm. Philippines: usual business hours. Public holidays are not checked.</li>
+      <li><b>Mobile, check DNCR</b> (Australia): may be private. Only call if it is clearly the business number, when in doubt check the Do Not Call Register first.</li>
+      <li><b>Business line</b> (13, 1300, 1800): usually not reachable from the Philippines, look for another number.</li></ul>` },
+  { id: 'pdf', title: () => 'Make a PDF call sheet', auto: () => !!store.get('akq-pdf-made'),
+    target: () => $('#sheet-bg.show [data-s="make"]') || $('#cl-pdf'),
+    state: () => $('#sheet-bg.show [data-s="make"]') ? 'Choose how many, then click Create PDF.' : 'Click Create PDF above the list.',
+    body: () => `<ol><li>Set the filters first, the PDF takes the list as you see it.</li><li>Click <b>Create PDF</b>, choose how many businesses and a title, then <b>Create PDF</b>.</li>
+      <li>A print preview opens. <b>Chrome:</b> Destination <b>Save as PDF</b>, then Save. <b>Safari:</b> click <b>PDF</b> at the bottom left, then Save as PDF.</li></ol>` },
+  { id: 'call', title: () => 'Make your first call', next: 'I made the call',
+    target: () => (cmOn() && $('#cm .cm-tel')) || $('#cl-call'),
+    act: () => ({ label: 'Start calling for me', fn: () => cmStart(), hide: cmOn() }),
+    state: () => cmOn() ? 'Check the time label, then click the big blue number. Your Mac asks to call through your iPhone, confirm with Call.' : 'Click Start calling above the list.',
+    body: () => `<ol><li>Click <b>Start calling</b>. You see one business at a time, from the list as filtered.</li><li>Check the local time under the number.</li>
+      <li>Click the <b>blue number</b> and confirm <b>Call</b>. Your call script has the opener.</li></ol>` },
+  { id: 'log', title: () => 'Log the result', auto: () => tLeads().some(l => l.status && l.status !== 'pending'),
+    target: () => (cmOn() && $('#cm .cl-out')) || $('#cl-call'),
+    state: () => cmOn() ? 'Write a note, then click the outcome.' : 'Open Start calling to log a result.',
+    body: () => `<ol><li>Write a short <b>note</b>: owner's name, what they said.</li>
+      <li>Click <b>No answer</b>, <b>Interested</b>, <b>Not interested</b> or <b>Wrong number</b>. The next business comes up by itself.</li>
+      <li><b>Booked a video call?</b> Click <b>Meeting booked</b>, put day and time (their time and Cebu time) in the note. Then message Can as in your call script.</li>
+      <li>Anyone who does not want calls: <b>Not interested</b> and "do not call" in the note.</li></ol>` },
+  { id: 'results', title: () => 'See what reached Justin', auto: () => TAB === 'results', stay: true,
+    target: () => TAB === 'results' ? $('#t-results') : $('#tabs [data-tab="results"]'),
+    body: () => `<p>Open <b>My results</b>. Every outcome and note goes to Justin by itself. "reached Justin" means it arrived. Without internet it waits on your MacBook and goes out later.</p>` },
+  { id: 'scripts', title: () => 'Your scripts and the video call', next: 'Finish',
+    target: () => $('#tabs [data-tab="guide"]'),
+    body: () => `<ul><li><b>Call-Script-Bianca.pdf:</b> openers, how to offer the video call and answers to objections.</li>
+      <li><b>Video-Call-Guide-Bianca.pdf:</b> how you run the 20 minute video call and present the free website draft.</li>
+      <li><b>How it works</b> (tab above): calling hours with the live time in every state and in the Philippines.</li></ul>
+      <p>That's it, ${esc(tName())}. Good luck with your calls!</p>` },
+];
+const TOUR_LATE = ['labels', 'pdf', 'call', 'log', 'results', 'scripts'];
+const TOUR_N = TOUR_STEPS.length;
+function tourCount() { return TOUR_STEPS.filter(s => TOUR.done[s.id]).length; }
+function tourBtn() {
+  const b = $('#b-tour'); if (!b || !TOUR) return;
+  const n = tourCount();
+  b.innerHTML = n >= TOUR_N ? 'Get started<span class="pg">done</span>' : `Get started<span class="pg">${n}/${TOUR_N}</span>`;
+  const o = $('#tour-offer'); if (o && (TOUR_OPEN || n >= TOUR_N)) o.remove();
+}
+function tourInit() {
+  if ($('#b-tour')) return;
+  TOUR = tourLoad();
+  const b = document.createElement('button'); b.id = 'b-tour'; b.type = 'button'; b.title = 'A guided tour through your call tool';
+  b.addEventListener('click', () => tourOpen());
+  $('#b-phone').before(b);
+  const spot = document.createElement('div'); spot.id = 'tour-spot'; document.body.append(spot);
+  const card = document.createElement('div'); card.id = 'tour-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Get started'); document.body.append(card);
+  card.addEventListener('click', tourClick);
+  window.addEventListener('resize', tourPlace);
+  tourBtn();
+  // Von selbst startet die Tour nur ein einziges Mal, beim allerersten Login. Danach nie wieder,
+  // auch nicht unfertig: der Get-started-Knopf mit Fortschritt reicht. tour_offered steht zusaetzlich
+  // im verschluesselten Teamdatensatz, damit auch ein geleerter Browser-Speicher sie nicht neu ausloest.
+  if (!TOUR.seen && !(TEAMM && TEAMM.tour_offered)) { TOUR.seen = 1; tourSave(); setTimeout(() => tourOpen(), 600); }
+  else if (!TOUR.seen) { TOUR.seen = 1; tourSave(); }
+}
+function tourOpen(i) {
+  if (!TOUR) return;
+  if (typeof i === 'number') TOUR.i = i;
+  else if (tourCount() >= TOUR_N) TOUR.i = 0;
+  else if (TOUR.done[TOUR_STEPS[TOUR.i] && TOUR_STEPS[TOUR.i].id]) { const k = TOUR_STEPS.findIndex(s => !TOUR.done[s.id]); if (k >= 0) TOUR.i = k; }
+  TOUR.i = Math.max(0, Math.min(TOUR_N - 1, TOUR.i || 0));
+  TOUR_OPEN = true; TOUR_LIST = false; tourSave();
+  const o = $('#tour-offer'); if (o) o.remove();
+  tourEnter();
+}
+function tourEnter() {
+  clearTimeout(TOUR_NEXT_T); TOUR_EL = null;
+  const s = TOUR_STEPS[TOUR.i];
+  if (TOUR_LATE.includes(s.id) && toolOn()) toolClose();
+  if (s.id !== 'call' && s.id !== 'log' && CM) cmClose();
+  if (s.id !== 'results' && s.id !== 'scripts' && TAB !== 'anrufen') setTab('anrufen');
+  tourRender();
+  clearInterval(TOUR_TICK); TOUR_TICK = setInterval(tourTick, 400);
+}
+function tourClose() {
+  TOUR_OPEN = false; clearInterval(TOUR_TICK); clearTimeout(TOUR_NEXT_T);
+  $('#tour-spot').style.display = 'none'; $('#tour-card').style.display = 'none';
+  tourSave();
+}
+function tourMark(id) { if (!TOUR.done[id]) { TOUR.done[id] = Date.now(); tourSave(); } }
+function tourGo(d) {
+  const s = TOUR_STEPS[TOUR.i];
+  if (d > 0 && !s.auto) tourMark(s.id);
+  if (d > 0 && TOUR.i >= TOUR_N - 1) { tourClose(); toast(`All done, ${tName()}. The Get started button stays at the top.`, null, 4000); return; }
+  TOUR.i = Math.max(0, Math.min(TOUR_N - 1, TOUR.i + d)); tourSave(); tourEnter();
+}
+function tourClick(e) {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.t;
+  if (a === 'next') tourGo(1);
+  else if (a === 'back') tourGo(-1);
+  else if (a === 'skip') { TOUR.i = Math.min(TOUR_N - 1, TOUR.i + 1); tourSave(); tourEnter(); }
+  else if (a === 'pause') { tourClose(); toast('Tour paused. Click Get started at the top to continue.', null, 3500); }
+  else if (a === 'list') { TOUR_LIST = !TOUR_LIST; tourRender(); }
+  else if (a === 'act') { const x = TOUR_STEPS[TOUR.i].act; if (x) x().fn(); setTimeout(() => { TOUR_EL = null; tourRender(); }, 250); }
+  else if (a === 'jump') { TOUR.i = +b.dataset.i; TOUR_LIST = false; tourSave(); tourEnter(); }
+  else if (a === 'reset') { TOUR.done = {}; TOUR.i = 0; TOUR_LIST = false; tourSave(); tourEnter(); }
+}
+function tourRender() {
+  const s = TOUR_STEPS[TOUR.i], card = $('#tour-card'), done = !!TOUR.done[s.id], n = tourCount();
+  const act = s.act ? s.act() : null;
+  const st = done ? `<div class="tc-state ok">Done</div>` : s.state ? `<div class="tc-state">${esc(s.state())}</div>` : s.auto ? `<div class="tc-state">This step ticks itself off when you have done it.</div>` : '';
+  const list = TOUR_LIST ? `<ul class="tc-list">${TOUR_STEPS.map((x, k) => `<li class="${TOUR.done[x.id] ? 'done' : ''}${k === TOUR.i ? ' cur' : ''}"><button type="button" data-t="jump" data-i="${k}"><span class="ck">${TOUR.done[x.id] ? '&#10003;' : ''}</span>${x.title()}</button></li>`).join('')}</ul>
+      <div class="tc-btns" style="margin:0 0 6px"><button type="button" class="small" data-t="reset">Start over</button></div>` : '';
+  const nextLbl = TOUR.i >= TOUR_N - 1 ? (s.next || 'Finish') : s.auto ? (done ? 'Next' : 'Skip this step') : (s.next || 'Next');
+  card.innerHTML = `<div class="tc-top"><span>Get started, step ${TOUR.i + 1} of ${TOUR_N}</span><span class="sp"></span>
+      <button type="button" data-t="list" aria-expanded="${TOUR_LIST}">${TOUR_LIST ? 'Hide steps' : 'All steps'} (${n}/${TOUR_N})</button><button type="button" data-t="pause" title="Pause, your progress is saved">Pause</button></div>
+    <div class="tc-bar"><i style="width:${Math.round(n / TOUR_N * 100)}%"></i></div>
+    ${list}
+    <h3>${s.title()}${done ? ' <span class="done-tag">&#10003;</span>' : ''}</h3>
+    ${s.body()}
+    ${st}
+    <div class="tc-btns">${TOUR.i ? '<button type="button" data-t="back">Back</button>' : ''}<span class="sp"></span>
+      ${act && !act.hide ? `<button type="button" data-t="act">${esc(act.label)}</button>` : ''}
+      <button type="button" class="${s.auto && !done ? '' : 'primary'}" data-t="${s.auto && !done ? 'skip' : 'next'}">${esc(nextLbl)}</button></div>`;
+  card.style.display = 'block';
+  card.dataset.step = s.id;
+  tourPlace();
+}
+function tourTarget() {
+  const s = TOUR_STEPS[TOUR.i];
+  const el = s.target ? s.target() : null;
+  if (!el) return null;
+  const inFrame = el.ownerDocument !== document;
+  const r = el.getBoundingClientRect();
+  if (!inFrame) return { el, r: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } };
+  const f = $('#ct-frame'), fr = f.getBoundingClientRect();
+  const ox = fr.left + f.clientLeft, oy = fr.top + f.clientTop;
+  const box = { left: r.left + ox, top: r.top + oy, right: r.right + ox, bottom: r.bottom + oy };
+  box.left = Math.max(box.left, fr.left); box.top = Math.max(box.top, fr.top);
+  box.right = Math.min(box.right, fr.right); box.bottom = Math.min(box.bottom, fr.bottom);
+  if (box.right - box.left < 4 || box.bottom - box.top < 4) return { el, r: null, inFrame };
+  return { el, r: box, inFrame };
+}
+function tourPlace() {
+  if (!TOUR_OPEN) return;
+  const t = tourTarget(), spot = $('#tour-spot'), card = $('#tour-card');
+  if (t && t.el !== TOUR_EL) {
+    TOUR_EL = t.el;
+    const r0 = t.el.getBoundingClientRect(), vh = t.el.ownerDocument.defaultView.innerHeight;
+    if (r0.top < 0 || r0.bottom > vh) { try { t.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }
+    if (!t.inFrame && (r0.top < 0 || r0.bottom > innerHeight)) t.el.scrollIntoView({ block: 'center' });
+  }
+  const pad = 5;
+  if (t && t.r) {
+    Object.assign(spot.style, { display: 'block', left: (t.r.left - pad) + 'px', top: (t.r.top - pad) + 'px', width: (t.r.right - t.r.left + 2 * pad) + 'px', height: (t.r.bottom - t.r.top + 2 * pad) + 'px' });
+    spot.classList.add('pulse');
+  } else spot.style.display = 'none';
+  const cw = card.offsetWidth, ch = card.offsetHeight, m = 16, W = innerWidth, H = innerHeight;
+  const cands = [[W - cw - m, H - ch - m], [m, H - ch - m], [W - cw - m, m + 60], [m, m + 60]];
+  const hit = ([x, y]) => t && t.r && !(x + cw < t.r.left - 8 || x > t.r.right + 8 || y + ch < t.r.top - 8 || y > t.r.bottom + 8);
+  const pos = cands.find(c => !hit(c)) || cands[0];
+  card.style.left = Math.max(8, pos[0]) + 'px'; card.style.top = Math.max(8, pos[1]) + 'px';
+}
+function tourTick() {
+  if (!TOUR_OPEN) return;
+  const s = TOUR_STEPS[TOUR.i];
+  if (s.auto && !TOUR.done[s.id] && s.auto()) {
+    tourMark(s.id); tourRender();
+    clearTimeout(TOUR_NEXT_T);
+    if (!s.stay) TOUR_NEXT_T = setTimeout(() => { if (TOUR_OPEN && TOUR_STEPS[TOUR.i] === s && TOUR.i < TOUR_N - 1) { TOUR.i++; tourSave(); tourEnter(); } }, 1400);
+    return;
+  }
+  const stEl = $('#tour-card .tc-state');
+  if (s.state && !TOUR.done[s.id] && stEl && stEl.textContent !== s.state()) tourRender();
+  else if (s.act) { const h = !!s.act().hide, has = !!$('#tour-card [data-t="act"]'); if (h === has) tourRender(); else tourPlace(); }
+  else tourPlace();
+}
+
+start();
+</script>
+</body>
+</html>
