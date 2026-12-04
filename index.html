@@ -419,6 +419,11 @@
   }
   .ph-landline, .ph-service { color: var(--success); background: var(--success-bg); border-color: var(--success-line); }
   .ph-mobile { color: var(--warning); background: var(--warning-bg); border-color: var(--warning-line); }
+  .ph-hours.ok { color: var(--success); background: var(--success-bg); border-color: var(--success-line); }
+  .ph-hours.no { color: var(--danger, #b42318); background: #fdecec; border-color: #f3b4b4; }
+  .ph-hours.unk { color: var(--text-2); background: var(--surface); border-color: var(--border-strong); }
+  .cm-hours { margin: 6px 0 2px; font-size: 13px; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cm-hours .ph-kind { font-size: 12px; padding: 4px 8px; }
   .wc-line { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; align-items: center; }
   .wc-line.wc-lead { margin-top: 6px; gap: 4px 6px; }
   .wc-line.wc-lead .meta-label { margin-right: 4px; }
@@ -902,7 +907,14 @@ const I18N = {
     flt_hard:(n)=>`Hard defect (${n})`,
     ph_mobile:'Mobile', ph_landline:'Landline', ph_service:'Business line',
     ph_mobile_tip:'Mobile number, may be on the Do Not Call Register. Prefer landline or business numbers.',
+    ph_mobile_au:'Mobile, check DNCR',
+    ph_mobile_au_tip:'Mobile (04xx, +61 4): possibly a private number. Only call it if it is clearly published as the business number, when in doubt wash it against the Do Not Call Register (donotcall.gov.au) first.',
     ph_landline_tip:'Landline', ph_service_tip:'Business number (13, 1300, 1800, 0800)',
+    ph_service_au_tip:'Australian business number (13, 1300, 1800). These usually cannot be dialled from outside Australia. Look for a landline (+61 2, 3, 7, 8) or mobile on the website instead.',
+    hours_ok:(st,tm)=>`${st} ${tm}, OK to call`, hours_no:(st,tm)=>`${st} ${tm}, no calls now`, hours_unk:'State unknown, check local time',
+    hours_tip:'Local time of the business. Calling hours: Monday to Friday 9 am to 8 pm, Saturday 9 am to 5 pm, never on Sundays or public holidays. Public holidays are not checked here.',
+    hours_next:(w)=>`Next window: ${w}`, hours_holiday:'Public holidays are not checked, look them up for the state.',
+    hours_line_ok:(st,tm)=>`Local time ${st}: ${tm}, inside calling hours.`, hours_line_no:(st,tm)=>`Local time ${st}: ${tm}, outside calling hours.`,
     th_name:'Name', th_email:'Email', th_address:'Address', th_website:'Website', th_phone:'Phone',
     stat_total:'Total', stat_closed:'Closed',
     lbl_business:'Business name', lbl_phone:'Phone', lbl_website:'Website', lbl_email:'Email',
@@ -1009,7 +1021,14 @@ const I18N = {
     flt_hard:(n)=>`Harter Mangel (${n})`,
     ph_mobile:'Mobil', ph_landline:'Festnetz', ph_service:'Firmennummer',
     ph_mobile_tip:'Mobilnummer, kann auf der Do-Not-Call-Liste stehen. Festnetz- und Firmennummern bevorzugen.',
+    ph_mobile_au:'Mobil, DNCR prüfen',
+    ph_mobile_au_tip:'Mobilnummer (04xx, +61 4): möglicherweise privat. Nur anrufen, wenn sie klar als Firmennummer veröffentlicht ist, im Zweifel vorher mit dem Do Not Call Register (donotcall.gov.au) abgleichen.',
     ph_landline_tip:'Festnetz', ph_service_tip:'Firmennummer (13, 1300, 1800, 0800)',
+    ph_service_au_tip:'Australische Firmennummer (13, 1300, 1800). Aus dem Ausland meist nicht erreichbar. Besser eine Festnetz- (+61 2, 3, 7, 8) oder Mobilnummer auf der Website suchen.',
+    hours_ok:(st,tm)=>`${st} ${tm}, Anruf ok`, hours_no:(st,tm)=>`${st} ${tm}, jetzt nicht anrufen`, hours_unk:'Bundesstaat unbekannt, Ortszeit prüfen',
+    hours_tip:'Ortszeit des Betriebs. Anrufzeiten: Montag bis Freitag 9 bis 20 Uhr, Samstag 9 bis 17 Uhr, nie sonntags oder an Feiertagen. Feiertage prüft das Tool nicht.',
+    hours_next:(w)=>`Nächstes Fenster: ${w}`, hours_holiday:'Feiertage prüft das Tool nicht, für den Bundesstaat nachsehen.',
+    hours_line_ok:(st,tm)=>`Ortszeit ${st}: ${tm}, innerhalb der Anrufzeiten.`, hours_line_no:(st,tm)=>`Ortszeit ${st}: ${tm}, außerhalb der Anrufzeiten.`,
     th_name:'Name', th_email:'E-Mail', th_address:'Adresse', th_website:'Webseite', th_phone:'Telefon',
     stat_total:'Gesamt', stat_closed:'Abgeschlossen',
     lbl_business:'Firmenname', lbl_phone:'Telefon', lbl_website:'Webseite', lbl_email:'E-Mail',
@@ -1491,7 +1510,7 @@ function renderField(lead, field, type, placeholder, label) {
   }
   const guess = type === 'email' && !empty && lead.emailGuess;
   const inputAttrs = `class="inline-edit${empty ? ' empty' : ''}${guess ? ' guess' : ''}" value="${escapeHtml(display)}" placeholder="${placeholder}" size="${Math.max(placeholder.length, display.length)}" title="${guess ? escapeHtml(t('email_guess')) : ''}" onfocus="if(this.value==='${MISSING}')this.value=''" onblur="setField(${lead.id}, '${field}', this.value.trim())"`;
-  return `<span class="meta-field"><span class="meta-label">${label}</span><input type="text" ${inputAttrs} />${icon}${type === 'phone' && !empty ? phoneTag(val) : ''}${guess ? `<span class="guess-tag" title="${escapeHtml(t('email_guess'))}">?</span>` : ''}</span>`;
+  return `<span class="meta-field"><span class="meta-label">${label}</span><input type="text" ${inputAttrs} />${icon}${type === 'phone' && !empty ? phoneTag(val) + hoursTag(lead) : ''}${guess ? `<span class="guess-tag" title="${escapeHtml(t('email_guess'))}">?</span>` : ''}</span>`;
 }
 
 function render() {
@@ -1628,6 +1647,7 @@ function renderCallMode() {
       <h2 class="cm-name">${escapeHtml(l.name)}</h2>
       <div class="cm-sub">${escapeHtml(l.address || '')}${cb === 'overdue' ? ` <span class="due-flag overdue">${t('overdue')}</span>` : cb === 'today' ? ` <span class="due-flag today">${t('today')}</span>` : ''}</div>
       ${contact}
+      ${mode !== 'email' && !isMissing(l.phone) ? hoursLine(l) : ''}
       ${l.wc || isPortal(l.website) ? `<div class="cm-reason"><span class="k">${t('wc_label')}</span><span class="wc-line">${portalTag(l.website)}${wcTags(l.wc)}</span></div>` : ''}
       <div class="cm-meta">
         <span class="k">${t('meta_link')}</span><span>${site}</span>
@@ -1871,7 +1891,7 @@ function renderPhoneSetup() {
     <div id="ph-test"></div>
     <div class="ph-guide-head">
       <h3>${pt('guide_title')}</h3>
-      <div class="segs"><button class="seg${guide === 'apple' ? ' on' : ''}" onclick="phGuide='apple';renderPhoneSetup()">iPad + iPhone</button><button class="seg${guide === 'qr' ? ' on' : ''}" onclick="phGuide='qr';renderPhoneSetup()">${pt('guide_android')}</button></div>
+      <div class="segs"><button class="seg${guide === 'apple' ? ' on' : ''}" onclick="phGuide='apple';renderPhoneSetup()">${AD} + iPhone</button><button class="seg${guide === 'qr' ? ' on' : ''}" onclick="phGuide='qr';renderPhoneSetup()">${pt('guide_android')}</button></div>
     </div>
     <ol class="ph-steps">${PHONE_GUIDE[guide].map((s, i) => `<li><div class="ph-pic">${s.pic()}</div><div><strong>${(lang === 'de' ? s.de : s.en)[0]}</strong><p>${(lang === 'de' ? s.de : s.en)[1]}</p></div></li>`).join('')}</ol>`;
 }
@@ -1887,17 +1907,20 @@ const PIC = {
   qr(x, y, s) { let d = ''; const m = qrMatrix('Westfalen Media'); m.forEach((r, j) => r.forEach((v, i) => { if (v) d += `M${i} ${j}h1v1h-1z`; })); return `<g transform="translate(${x} ${y}) scale(${s / m.length})"><path d="${d}" fill="#111318"/></g>`; },
   btns(x, y) { return `<rect x="${x}" y="${y}" width="36" height="14" rx="3" fill="#fdf2dc"/><rect x="${x + 40}" y="${y}" width="36" height="14" rx="3" fill="#16a34a"/><rect x="${x + 80}" y="${y}" width="36" height="14" rx="3" fill="#fde8e8"/>`; },
 };
+const AD = devKind() === 'mac' ? 'Mac' : 'iPad';
 const PHONE_GUIDE = {
   apple: [
     { pic: () => PIC.wrap(PIC.phone(72, 8, `<text x="8" y="22" font-size="7" font-weight="700" fill="#111318">${L('Anrufe auf','Calls on')}</text><text x="8" y="31" font-size="7" font-weight="700" fill="#111318">${L('anderen Geräten','Other Devices')}</text>${PIC.row(6, 44, 82, L('Erlauben','Allow'), true, true)}${PIC.row(6, 66, 82, 'iPad', true, false)}`, 96, 124)),
-      de: ['Am iPhone erlauben', 'Einstellungen öffnen, dann <b>Telefon</b> (bei neuem iOS: Apps, dann Telefon), dann <b>Anrufe auf anderen Geräten</b>. Einschalten und das iPad anhaken.'],
-      en: ['Allow it on the iPhone', 'Open Settings, then <b>Phone</b> (newer iOS: Apps, then Phone), then <b>Calls on Other Devices</b>. Turn it on and tick the iPad.'] },
+      de: ['Am iPhone erlauben', `Einstellungen öffnen, dann <b>Telefon</b> (bei neuem iOS: Apps, dann Telefon), dann <b>Anrufe auf anderen Geräten</b>. Einschalten und ${AD === 'Mac' ? 'den Mac' : 'das iPad'} anhaken.`],
+      en: ['Allow it on the iPhone', `Open Settings, then <b>Phone</b> (newer iOS: Apps, then Phone), then <b>Calls on Other Devices</b>. Turn it on and tick the ${AD}.`] },
     { pic: () => PIC.wrap(PIC.tablet(45, 18, `<text x="14" y="24" font-size="8" font-weight="700" fill="#111318">FaceTime</text>${PIC.row(12, 36, 124, L('Anrufe vom iPhone','Calls from iPhone'), true, true)}${PIC.row(12, 58, 124, 'FaceTime', true, false)}`)),
-      de: ['Am iPad einschalten', 'Einstellungen, dann <b>FaceTime</b> (bei neuem iPadOS: Apps, dann FaceTime), dann <b>Anrufe vom iPhone</b> einschalten. iPad und iPhone brauchen denselben Apple Account, dasselbe WLAN und Bluetooth an.'],
-      en: ['Turn it on on the iPad', 'Settings, then <b>FaceTime</b> (newer iPadOS: Apps, then FaceTime), then <b>Calls from iPhone</b>. Both need the same Apple Account, the same Wi-Fi and Bluetooth on.'] },
+      de: AD === 'Mac' ? ['Am Mac einschalten', 'Am Mac die App <b>FaceTime</b> öffnen, oben im Menü <b>FaceTime</b>, dann <b>Einstellungen</b>, dort <b>Anrufe vom iPhone</b> anhaken. Mac und iPhone brauchen denselben Apple Account, dasselbe WLAN und Bluetooth an.']
+        : ['Am iPad einschalten', 'Einstellungen, dann <b>FaceTime</b> (bei neuem iPadOS: Apps, dann FaceTime), dann <b>Anrufe vom iPhone</b> einschalten. iPad und iPhone brauchen denselben Apple Account, dasselbe WLAN und Bluetooth an.'],
+      en: AD === 'Mac' ? ['Turn it on on the Mac', 'On the Mac open the <b>FaceTime</b> app, in the menu bar choose <b>FaceTime</b>, then <b>Settings</b>, and tick <b>Calls from iPhone</b>. Mac and iPhone need the same Apple Account, the same Wi-Fi and Bluetooth on.']
+        : ['Turn it on on the iPad', 'Settings, then <b>FaceTime</b> (newer iPadOS: Apps, then FaceTime), then <b>Calls from iPhone</b>. Both need the same Apple Account, the same Wi-Fi and Bluetooth on.'] },
     { pic: () => PIC.wrap(PIC.tablet(8, 18, `<rect x="16" y="30" width="118" height="22" rx="4" fill="#2a4bff"/><text x="75" y="44" font-size="9" fill="#fff" text-anchor="middle" font-weight="600">${L('Anrufen','Call')}</text>${PIC.btns(18, 64)}`) + PIC.arrow(162, 70, 180, 70) + PIC.phone(182, 16, `<circle cx="32" cy="50" r="12" fill="#16a34a"/><path d="M27 47c2 5 5 8 10 10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>`, 50, 100)),
-      de: ['Anrufen tippen', 'Im Anruf-Modus auf die blaue Nummer tippen und am iPad "Anrufen" bestätigen. Das Gespräch läuft über das iPhone, sprechen kannst du am iPad oder am iPhone.'],
-      en: ['Tap to call', 'In call mode tap the blue number and confirm "Call" on the iPad. The call runs through the iPhone, talk on either device.'] },
+      de: ['Anrufen tippen', `Im Anruf-Modus auf die blaue Nummer tippen und am ${AD} "Anrufen" bestätigen. Das Gespräch läuft über das iPhone, sprechen kannst du am ${AD} oder am iPhone.`],
+      en: ['Tap to call', `In call mode ${AD === 'Mac' ? 'click' : 'tap'} the blue number and confirm "Call" on the ${AD}. The call runs through the iPhone, talk on either device.`] },
     { pic: () => PIC.wrap(PIC.tablet(45, 18, `<rect x="14" y="14" width="80" height="7" rx="2" fill="#cfd3dc"/><rect x="14" y="28" width="122" height="22" rx="3" fill="#f6f7f9" stroke="#cfd3dc"/>${PIC.btns(16, 62)}`)),
       de: ['Ergebnis antippen', 'Nach dem Gespräch Notiz schreiben und Ergebnis antippen: nicht erreicht, interessiert oder kein Interesse. Der nächste Lead kommt von selbst.'],
       en: ['Tap the outcome', 'After the call write a note and tap the outcome. The next lead comes up by itself.'] },
@@ -3643,8 +3666,86 @@ function phoneKind(p){
 }
 function phoneTag(p){
   const k = phoneKind(p);
-  return k ? `<span class="ph-kind ph-${k}" title="${escapeHtml(t('ph_' + k + '_tip'))}">${t('ph_' + k)}</span>` : '';
+  if (!k) return '';
+  const au = /^\+61/.test(String(p || '').trim()) || (k === 'service' && /^1/.test(String(p || '').trim()) && isAuNum(p));
+  const lbl = au && k === 'mobile' ? t('ph_mobile_au') : t('ph_' + k);
+  const tip = au && (k === 'mobile' || k === 'service') ? t('ph_' + k + '_au_tip') : t('ph_' + k + '_tip');
+  return `<span class="ph-kind ph-${k}" title="${escapeHtml(tip)}">${lbl}</span>`;
 }
+function isAuNum(p){ return /^(1[38]00\d{6}|13\d{4})$/.test(String(p || '').replace(/\D/g, '')); }
+
+/* Australia: local time of the business and the legal calling hours for telemarketing
+   (Mon to Fri 9:00 to 20:00, Sat 9:00 to 17:00, no Sundays or public holidays).
+   The state comes from the search (lead.region), else from the postcode or state in the
+   address, else from the area code (08 is shared by SA, WA and NT, so it stays unknown). */
+const AU_STATES = { 'New South Wales':['NSW','Australia/Sydney'], 'Victoria':['VIC','Australia/Melbourne'], 'Queensland':['QLD','Australia/Brisbane'],
+  'Western Australia':['WA','Australia/Perth'], 'South Australia':['SA','Australia/Adelaide'], 'Tasmania':['TAS','Australia/Hobart'],
+  'Australian Capital Territory':['ACT','Australia/Sydney'], 'Northern Territory':['NT','Australia/Darwin'] };
+const AU_BY_ABBR = Object.fromEntries(Object.entries(AU_STATES).map(([k, v]) => [v[0], k]));
+function isAuLead(l){ return l.cc === 'au' || /^\+61/.test(String(l.phone || '').trim()) || (!l.cc && isAuNum(l.phone) && country === 'au'); }
+function auState(l){
+  if (l.region && AU_STATES[l.region]) return l.region;
+  const a = String(l.address || '');
+  const ab = a.match(/\b(NSW|VIC|QLD|WA|SA|TAS|ACT|NT)\b/);
+  if (ab) return AU_BY_ABBR[ab[1]];
+  const pcs = a.match(/\b\d{4}\b/g);
+  if (pcs) {
+    const pc = +pcs[pcs.length - 1];
+    if (pc >= 800 && pc <= 899) return 'Northern Territory';
+    if ((pc >= 2600 && pc <= 2618) || (pc >= 2900 && pc <= 2920)) return 'Australian Capital Territory';
+    if (pc >= 2000 && pc <= 2999) return 'New South Wales';
+    if (pc >= 3000 && pc <= 3999) return 'Victoria';
+    if (pc >= 4000 && pc <= 4999) return 'Queensland';
+    if (pc >= 5000 && pc <= 5999) return 'South Australia';
+    if (pc >= 6000 && pc <= 6999) return 'Western Australia';
+    if (pc >= 7000 && pc <= 7999) return 'Tasmania';
+  }
+  const d = String(l.phone || '').replace(/\D/g, '');
+  if (/^612/.test(d)) return 'New South Wales';
+  if (/^613/.test(d)) return 'Victoria';
+  if (/^617/.test(d)) return 'Queensland';
+  return '';
+}
+const AU_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function auHours(l, now){
+  if (!isAuLead(l)) return null;
+  const st = auState(l);
+  if (!st) return { unknown: true };
+  const [abbr, tz] = AU_STATES[st];
+  const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const parts = Object.fromEntries(f.formatToParts(now || new Date()).map(x => [x.type, x.value]));
+  const day = AU_DAYS.indexOf(parts.weekday), h = +parts.hour, m = parts.minute;
+  const open = (d) => d >= 1 && d <= 5 ? [9, 20] : d === 6 ? [9, 17] : null;
+  const w = open(day), ok = !!w && h >= w[0] && h < w[1];
+  let next = '';
+  if (!ok) {
+    if (w && h < w[0]) next = AU_DAYS[day] + ' 9:00';
+    else { let d = (day + 1) % 7; while (!open(d)) d = (d + 1) % 7; next = AU_DAYS[d] + ' 9:00'; }
+  }
+  return { abbr, ok, time: AU_DAYS[day] + ' ' + String(h).padStart(2, '0') + ':' + m, next };
+}
+function hoursTag(l){
+  const h = auHours(l);
+  if (!h) return '';
+  if (h.unknown) return `<span class="ph-kind ph-hours unk" data-hid="${l.id}" title="${escapeHtml(t('hours_tip'))}">${escapeHtml(t('hours_unk'))}</span>`;
+  const txt = h.ok ? t('hours_ok', h.abbr, h.time) : t('hours_no', h.abbr, h.time);
+  return `<span class="ph-kind ph-hours ${h.ok ? 'ok' : 'no'}" data-hid="${l.id}" title="${escapeHtml(t('hours_tip') + (h.next ? ' ' + t('hours_next', h.next) : ''))}">${escapeHtml(txt)}</span>`;
+}
+function hoursLine(l){
+  const h = auHours(l);
+  if (!h) return '';
+  if (h.unknown) return `<div class="cm-hours">${hoursTag(l)}<span>${escapeHtml(t('hours_tip'))}</span></div>`;
+  return `<div class="cm-hours">${hoursTag(l)}<span>${escapeHtml((h.ok ? t('hours_line_ok', h.abbr, h.time) : t('hours_line_no', h.abbr, h.time)) + (h.next ? ' ' + t('hours_next', h.next) + '.' : '') + ' ' + t('hours_holiday'))}</span></div>`;
+}
+// Uhrzeiten jede Minute auffrischen, ohne die Liste neu zu zeichnen (sonst gingen Eingaben verloren)
+setInterval(() => {
+  document.querySelectorAll('[data-hid]').forEach(el => {
+    const l = (typeof leads !== 'undefined' ? leads : []).find(x => String(x.id) === el.dataset.hid);
+    if (!l) return;
+    const tmp = document.createElement('div'); tmp.innerHTML = hoursTag(l);
+    const n = tmp.firstElementChild; if (n) { el.className = n.className; el.textContent = n.textContent; el.title = n.title; }
+  });
+}, 60000);
 function cleanPhone(p){
   if (country === 'au' || country === 'nz') return formatOceaniaPhone(p, country);
   p = (p || '').trim();
@@ -4505,6 +4606,7 @@ function takeOver(rows){
       email: r.email || guess || MISSING,
       emailGuess: !!guess,
       address: r.address || '',
+      cc: country, region: (document.getElementById('f-state') || {}).value || '',
       site: kind === 'none' ? 'none' : kind === 'social' ? 'bad' : (r.wc && r.wc.hard) ? 'bad' : 'unknown',
       ...(r.wc ? { wc: r.wc } : {}),
       status: 'pending',
