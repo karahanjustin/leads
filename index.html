@@ -914,6 +914,10 @@ const I18N = {
     hours_ok:(st,tm)=>`${st} ${tm}, OK to call`, hours_no:(st,tm)=>`${st} ${tm}, no calls now`, hours_unk:'State unknown, check local time',
     hours_tip:'Local time of the business. Calling hours: Monday to Friday 9 am to 8 pm, Saturday 9 am to 5 pm, never on Sundays or public holidays. Public holidays are not checked here.',
     hours_next:(w)=>`Next window: ${w}`, hours_holiday:'Public holidays are not checked, look them up for the state.',
+    hours_tip_ph:'Local time of the business in Philippine Time (PHT, UTC+8, no daylight saving). Suggested window, usual business hours: Monday to Friday 9 am to 6 pm, Saturday 9 am to 12 noon. Public holidays are not checked here.',
+    hours_holiday_ph:'Public holidays are not checked, look them up for the Philippines.',
+    ph_mobile_ph_tip:'Mobile number (09xx, +63 9). Often the owner\'s personal phone, small businesses in the Philippines publish them as their business number.',
+    ph_service_ph_tip:'Philippine toll free number (1800). Usually only reachable from inside the Philippines.',
     hours_line_ok:(st,tm)=>`Local time ${st}: ${tm}, inside calling hours.`, hours_line_no:(st,tm)=>`Local time ${st}: ${tm}, outside calling hours.`,
     th_name:'Name', th_email:'Email', th_address:'Address', th_website:'Website', th_phone:'Phone',
     stat_total:'Total', stat_closed:'Closed',
@@ -1028,6 +1032,10 @@ const I18N = {
     hours_ok:(st,tm)=>`${st} ${tm}, Anruf ok`, hours_no:(st,tm)=>`${st} ${tm}, jetzt nicht anrufen`, hours_unk:'Bundesstaat unbekannt, Ortszeit prüfen',
     hours_tip:'Ortszeit des Betriebs. Anrufzeiten: Montag bis Freitag 9 bis 20 Uhr, Samstag 9 bis 17 Uhr, nie sonntags oder an Feiertagen. Feiertage prüft das Tool nicht.',
     hours_next:(w)=>`Nächstes Fenster: ${w}`, hours_holiday:'Feiertage prüft das Tool nicht, für den Bundesstaat nachsehen.',
+    hours_tip_ph:'Ortszeit des Betriebs in philippinischer Zeit (PHT, UTC+8, keine Sommerzeit). Empfohlenes Fenster, übliche Geschäftszeiten: Montag bis Freitag 9 bis 18 Uhr, Samstag 9 bis 12 Uhr. Feiertage prüft das Tool nicht.',
+    hours_holiday_ph:'Feiertage prüft das Tool nicht, für die Philippinen nachsehen.',
+    ph_mobile_ph_tip:'Mobilnummer (09xx, +63 9). Oft das Handy des Inhabers, kleine Betriebe auf den Philippinen veröffentlichen sie als Firmennummer.',
+    ph_service_ph_tip:'Philippinische Gratisnummer (1800). Meist nur aus den Philippinen erreichbar.',
     hours_line_ok:(st,tm)=>`Ortszeit ${st}: ${tm}, innerhalb der Anrufzeiten.`, hours_line_no:(st,tm)=>`Ortszeit ${st}: ${tm}, außerhalb der Anrufzeiten.`,
     th_name:'Name', th_email:'E-Mail', th_address:'Adresse', th_website:'Webseite', th_phone:'Telefon',
     stat_total:'Gesamt', stat_closed:'Abgeschlossen',
@@ -3051,6 +3059,24 @@ const OCEANIA = {
     "Southland":["Invercargill","Gore"],
     "Nelson":["Nelson"], "Tasman":["Richmond","Motueka"],
     "Marlborough":["Blenheim","Picton"], "Gisborne":["Gisborne"], "West Coast":["Greymouth","Westport","Hokitika"] }},
+  ph: { dial:'63', geoSuffix:'Philippines', states:{
+    "Metro Manila":["Manila","Quezon City","Makati","Taguig","Pasig","Mandaluyong","Pasay","Parañaque","Las Piñas","Muntinlupa","Caloocan","Marikina","San Juan","Valenzuela"],
+    "Central Visayas":["Cebu City","Mandaue","Lapu-Lapu","Talisay","Danao","Toledo","Carcar","Tagbilaran","Dumaguete"],
+    "Calabarzon":["Antipolo","Bacoor","Dasmariñas","Imus","Calamba","Santa Rosa","Biñan","San Pedro","Batangas City","Lipa","Lucena","Tagaytay"],
+    "Central Luzon":["Angeles","San Fernando","Olongapo","Malolos","Meycauayan","Cabanatuan","Tarlac City","Balanga"],
+    "Western Visayas":["Iloilo City","Bacolod","Roxas","Kalibo","San Carlos"],
+    "Davao Region":["Davao City","Tagum","Panabo","Digos","Mati"],
+    "Northern Mindanao":["Cagayan de Oro","Iligan","Valencia","Malaybalay","Ozamiz"],
+    "Ilocos Region":["San Fernando","Laoag","Vigan","Dagupan","Urdaneta"],
+    "Cordillera Administrative Region":["Baguio","Tabuk"],
+    "Bicol Region":["Naga","Legazpi","Sorsogon City","Iriga","Masbate City"],
+    "Eastern Visayas":["Tacloban","Ormoc","Calbayog","Catbalogan","Maasin"],
+    "Soccsksargen":["General Santos","Koronadal","Kidapawan","Tacurong"],
+    "Zamboanga Peninsula":["Zamboanga City","Pagadian","Dipolog","Dapitan"],
+    "Caraga":["Butuan","Surigao City","Bayugan","Tandag"],
+    "Cagayan Valley":["Tuguegarao","Santiago","Cauayan","Ilagan"],
+    "Mimaropa":["Puerto Princesa","Calapan","Odiongan"],
+    "Bangsamoro":["Cotabato City","Marawi","Lamitan"] }},
 };
 
 // Country registry: region list, geocoder suffix, label set and calling code.
@@ -3323,7 +3349,7 @@ function addElement(el, branchLabel, fallbackCity){
     || t['website:en'] || t['contact:facebook'] || t.facebook || t['contact:instagram'] || t.instagram || '';
   if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
   const rawPhone = t.phone || t['contact:phone'] || t['contact:mobile'] || t.mobile || t['phone:mobile'] || '';
-  const phone = (country === 'au' || country === 'nz') ? formatOceaniaPhone(rawPhone, country) : rawPhone;
+  const phone = (country === 'au' || country === 'nz') ? formatOceaniaPhone(rawPhone, country) : country === 'ph' ? formatPhPhone(rawPhone) : rawPhone;
   const email = t.email || t['contact:email'] || '';
   const lat = el.lat ?? el.center?.lat ?? null;
   const lon = el.lon ?? el.center?.lon ?? null;
@@ -3653,12 +3679,35 @@ function formatOceaniaPhone(p, cc){
   if ('34679'.includes(nsn[0]) && nsn.length === 8) return `+64 ${nsn[0]} ${nsn.slice(1, 4)} ${nsn.slice(4)}`;
   return raw;
 }
+// Philippine numbers: mobile "+63 917 123 4567", Metro Manila "+63 2 8123 4567",
+// other areas "+63 32 123 4567" (two-digit area code plus seven digits),
+// toll free "1800 1234 5678" (domestic only). Anything that does not parse stays as it is.
+function formatPhPhone(p){
+  const raw = (p || '').trim();
+  if (!raw) return raw;
+  if (/[;,\/]/.test(raw)) return raw.split(/\s*[;,\/]\s*/).map(formatPhPhone).filter(Boolean).join('; ');
+  let d = raw.replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2);
+  if (/^1800\d{7,8}$/.test(d)) return `${d.slice(0, 4)} ${d.slice(4, 8)} ${d.slice(8)}`;
+  let nsn = null;
+  if (d.startsWith('63') && (raw.startsWith('+') || d.length >= 11)) nsn = d.slice(2).replace(/^0/, '');
+  else if (d.startsWith('0')) nsn = d.slice(1);
+  else if (/^9\d{9}$/.test(d)) nsn = d;
+  if (!nsn) return raw;
+  if (/^9\d{9}$/.test(nsn)) return `+63 ${nsn.slice(0, 3)} ${nsn.slice(3, 6)} ${nsn.slice(6)}`;
+  if (/^2\d{8}$/.test(nsn)) return `+63 2 ${nsn.slice(1, 5)} ${nsn.slice(5)}`;
+  if (/^2\d{7}$/.test(nsn)) return `+63 2 ${nsn.slice(1, 4)} ${nsn.slice(4)}`;
+  if (/^[3-8]\d{8}$/.test(nsn)) return `+63 ${nsn.slice(0, 2)} ${nsn.slice(2, 5)} ${nsn.slice(5)}`;
+  return raw;
+}
 // Kind of an Australian or New Zealand number, read from the number itself, so it
 // also works for leads saved earlier. Other countries get no label.
 function phoneKind(p){
   const s = (p || '').split(';')[0].trim();
   const d = s.replace(/\D/g, '');
   if (/^\+61/.test(s)) return /^61[45]/.test(d) ? 'mobile' : /^61[2378]/.test(d) ? 'landline' : null;
+  if (/^\+63/.test(s)) return /^639/.test(d) ? 'mobile' : /^63[2-8]/.test(d) ? 'landline' : null;
+  if (/^1800\d{7,8}$/.test(d)) return 'service';
   if (/^\+64/.test(s)) return /^642/.test(d) ? 'mobile' : /^64[34679]/.test(d) ? 'landline' : null;
   if (/^(1[38]00\d{6}|13\d{4})$/.test(d) && /^1/.test(s)) return 'service';
   if (/^0(800|508)\d{6}$/.test(d)) return 'service';
@@ -3669,7 +3718,8 @@ function phoneTag(p){
   if (!k) return '';
   const au = /^\+61/.test(String(p || '').trim()) || (k === 'service' && /^1/.test(String(p || '').trim()) && isAuNum(p));
   const lbl = au && k === 'mobile' ? t('ph_mobile_au') : t('ph_' + k);
-  const tip = au && (k === 'mobile' || k === 'service') ? t('ph_' + k + '_au_tip') : t('ph_' + k + '_tip');
+  const ph = /^\+63/.test(String(p || '').trim()) || (k === 'service' && /^1800\d{7,8}$/.test(String(p || '').replace(/\D/g, '')));
+  const tip = au && (k === 'mobile' || k === 'service') ? t('ph_' + k + '_au_tip') : ph && k !== 'landline' ? t('ph_' + k + '_ph_tip') : t('ph_' + k + '_tip');
   return `<span class="ph-kind ph-${k}" title="${escapeHtml(tip)}">${lbl}</span>`;
 }
 function isAuNum(p){ return /^(1[38]00\d{6}|13\d{4})$/.test(String(p || '').replace(/\D/g, '')); }
@@ -3707,35 +3757,41 @@ function auState(l){
   return '';
 }
 const AU_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function isPhLead(l){ return l.cc === 'ph' || /^\+63/.test(String(l.phone || '').trim()); }
 function auHours(l, now){
-  if (!isAuLead(l)) return null;
-  const st = auState(l);
-  if (!st) return { unknown: true };
-  const [abbr, tz] = AU_STATES[st];
+  let abbr, tz, ph = false;
+  if (isPhLead(l)) { abbr = 'PHT'; tz = 'Asia/Manila'; ph = true; }
+  else {
+    if (!isAuLead(l)) return null;
+    const st = auState(l);
+    if (!st) return { unknown: true };
+    [abbr, tz] = AU_STATES[st];
+  }
   const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const parts = Object.fromEntries(f.formatToParts(now || new Date()).map(x => [x.type, x.value]));
   const day = AU_DAYS.indexOf(parts.weekday), h = +parts.hour, m = parts.minute;
-  const open = (d) => d >= 1 && d <= 5 ? [9, 20] : d === 6 ? [9, 17] : null;
+  const open = ph ? (d) => d >= 1 && d <= 5 ? [9, 18] : d === 6 ? [9, 12] : null
+                  : (d) => d >= 1 && d <= 5 ? [9, 20] : d === 6 ? [9, 17] : null;
   const w = open(day), ok = !!w && h >= w[0] && h < w[1];
   let next = '';
   if (!ok) {
     if (w && h < w[0]) next = AU_DAYS[day] + ' 9:00';
     else { let d = (day + 1) % 7; while (!open(d)) d = (d + 1) % 7; next = AU_DAYS[d] + ' 9:00'; }
   }
-  return { abbr, ok, time: AU_DAYS[day] + ' ' + String(h).padStart(2, '0') + ':' + m, next };
+  return { abbr, ph, ok, time: AU_DAYS[day] + ' ' + String(h).padStart(2, '0') + ':' + m, next };
 }
 function hoursTag(l){
   const h = auHours(l);
   if (!h) return '';
   if (h.unknown) return `<span class="ph-kind ph-hours unk" data-hid="${l.id}" title="${escapeHtml(t('hours_tip'))}">${escapeHtml(t('hours_unk'))}</span>`;
   const txt = h.ok ? t('hours_ok', h.abbr, h.time) : t('hours_no', h.abbr, h.time);
-  return `<span class="ph-kind ph-hours ${h.ok ? 'ok' : 'no'}" data-hid="${l.id}" title="${escapeHtml(t('hours_tip') + (h.next ? ' ' + t('hours_next', h.next) : ''))}">${escapeHtml(txt)}</span>`;
+  return `<span class="ph-kind ph-hours ${h.ok ? 'ok' : 'no'}" data-hid="${l.id}" title="${escapeHtml(t(h.ph ? 'hours_tip_ph' : 'hours_tip') + (h.next ? ' ' + t('hours_next', h.next) : ''))}">${escapeHtml(txt)}</span>`;
 }
 function hoursLine(l){
   const h = auHours(l);
   if (!h) return '';
   if (h.unknown) return `<div class="cm-hours">${hoursTag(l)}<span>${escapeHtml(t('hours_tip'))}</span></div>`;
-  return `<div class="cm-hours">${hoursTag(l)}<span>${escapeHtml((h.ok ? t('hours_line_ok', h.abbr, h.time) : t('hours_line_no', h.abbr, h.time)) + (h.next ? ' ' + t('hours_next', h.next) + '.' : '') + ' ' + t('hours_holiday'))}</span></div>`;
+  return `<div class="cm-hours">${hoursTag(l)}<span>${escapeHtml((h.ok ? t('hours_line_ok', h.abbr, h.time) : t('hours_line_no', h.abbr, h.time)) + (h.next ? ' ' + t('hours_next', h.next) + '.' : '') + ' ' + t(h.ph ? 'hours_holiday_ph' : 'hours_holiday'))}</span></div>`;
 }
 // Uhrzeiten jede Minute auffrischen, ohne die Liste neu zu zeichnen (sonst gingen Eingaben verloren)
 setInterval(() => {
@@ -3748,6 +3804,7 @@ setInterval(() => {
 }, 60000);
 function cleanPhone(p){
   if (country === 'au' || country === 'nz') return formatOceaniaPhone(p, country);
+  if (country === 'ph') return formatPhPhone(p);
   p = (p || '').trim();
   const dial = COUNTRIES[country].dial;
   const digits = p.replace(/\D/g, '');
@@ -4487,7 +4544,7 @@ function renderStagingFilters(){
     chip(t('flt_social'), stagingFilter.site === 'social', "setStagingFilter('site','social')") +
     '<span class="chip-sep"></span>' +
     chip(t('flt_phone'), stagingFilter.phone, "setStagingFilter('phone')") +
-    (country === 'au' || country === 'nz' ? chip(t('flt_nomobile'), stagingFilter.nomobile, "setStagingFilter('nomobile')") : '') +
+    (country === 'au' || country === 'nz' || country === 'ph' ? chip(t('flt_nomobile'), stagingFilter.nomobile, "setStagingFilter('nomobile')") : '') +
     chip(t('flt_new'), stagingFilter.fresh, "setStagingFilter('fresh')") +
     '<span class="chip-sep"></span>' +
     chip(t('flt_hard', finderResults.filter(r => r.wc && r.wc.hard).length), stagingFilter.hard, "setStagingFilter('hard')") +
@@ -4511,7 +4568,7 @@ function renderStaging(){
   count.textContent = visible.length === finderResults.length ? t('count_biz', finderResults.length) : t('count_shown', visible.length, finderResults.length);
   document.getElementById('f-addall').textContent = t('add_all', fresh, terms().uncontacted);
   document.getElementById('f-addall').disabled = !fresh;
-  document.getElementById('staging-table').classList.toggle('has-kind', country === 'au' || country === 'nz');
+  document.getElementById('staging-table').classList.toggle('has-kind', country === 'au' || country === 'nz' || country === 'ph');
   body.innerHTML = visible.map(r => {
     const dup = keys.isIn(r);
     const f = (field, ph) => `<input type="text" data-sid="${r._sid}" data-field="${field}" value="${escapeHtml(r[field] || '')}" placeholder="${escapeHtml(ph)}" oninput="stagingEdit(${r._sid}, '${field}', this.value)" />`;
@@ -4716,7 +4773,7 @@ function renderCountryOptions(){
   const sel = document.getElementById('f-country');
   sel.innerHTML = `<optgroup label="${escapeHtml(t('grp_eu'))}">${opts(EU_MEMBERS)}</optgroup>` +
     `<optgroup label="${escapeHtml(t('grp_europe'))}">${opts(Object.keys(MORE_EUROPE))}</optgroup>` +
-    `<optgroup label="${escapeHtml(t('grp_other'))}">${opts(['us', 'au', 'nz'])}</optgroup>`;
+    `<optgroup label="${escapeHtml(t('grp_other'))}">${opts(['us', 'au', 'nz', 'ph'])}</optgroup>`;
   sel.value = country;
 }
 function updateCitySuggest(){
