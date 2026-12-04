@@ -513,6 +513,14 @@
 
   /* Embedded in the Online-HQ */
   html.embed .hq-link, html.embed .brand { display: none; }
+  /* Nur die Suche, als Fenster im HQ (?embed=finder): Liste, Anrufmodus und Kopf macht das HQ selbst */
+  html.finder .topbar, html.finder .stats, html.finder #backup-bar, html.finder #callback-banner, html.finder .list-head,
+  html.finder #lead-list, html.finder #empty-state, html.finder #footer-text, html.finder .container > section.panel:not(#finder),
+  html.finder #finder .head-actions > button:last-child { display: none !important; }
+  html.finder #finder { display: block !important; margin-top: 0; }
+  html.finder .container { padding-top: 14px; }
+  .addn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
+  .addn select { width: auto; min-height: 34px; padding: 4px 8px; }
 
   /* Phone link */
   .phone-btn { display: inline-flex; align-items: center; gap: 6px; }
@@ -759,6 +767,7 @@
       </div>
       <div class="staging-actions">
         <button class="primary" id="f-addall" onclick="addAllStaged()">Add all to Un-called</button>
+        <label class="addn"><span id="f-addn-lbl">At most</span><select id="f-addn" onchange="setAddN(this.value)"><option value="25">25</option><option value="50">50</option><option value="100">100</option><option value="0">all</option></select></label>
         <button class="small danger" onclick="clearStaging()" data-i18n="btn_clear_results">Clear results</button>
         <span class="staging-count" id="staging-count"></span>
       </div>
@@ -932,6 +941,7 @@ const I18N = {
     banner_focus:(n,dn)=>`${n} ${dn}${n===1?'':'s'} due today or overdue, click to focus`,
     banner_showing:(n,dn)=>`Showing ${n} ${dn}${n===1?'':'s'} due, click to show all businesses`,
     add_all:(n,target)=>`Add ${n} to ${target}`,
+    cl_target:'your call list',
     add_all_empty:(target)=>`Add all to ${target}`,
     count_biz:(n)=>`${n} business${n===1?'':'es'}`,
     a_empty:'Already empty.',
@@ -959,6 +969,7 @@ const I18N = {
     f_found_enriching:(n,i,k)=>`Found ${n} businesses. Completing missing addresses in the background, ${i} of ${k} ...`,
     f_none:'No results. Try a bigger city, a different niche, or a larger radius.',
     f_error:(m)=>'Error: ' + m,
+    addn_lbl:'At most', addn_all:'all',
     add_one:(target)=>`Add to ${target}`, undo:'Undo', undo_done:'Undone.', undo_more:(n)=>`${n} more step${n===1?'':'s'} can be undone.`, undo_removed:(name)=>`Removed "${name}" from the results.`, undo_added:(n,target)=>`Added ${n} to ${target}.`, undo_added_one:(name,target)=>`"${name}" added to ${target}.`,
     f_added:(n,target,skipped)=>`Added ${n} to ${target}${skipped?`, skipped ${skipped} already in your list`:''}.`,
     f_added_mails:(n)=>` ${n} email address${n===1?'':'es'} guessed from the website.`,
@@ -1050,6 +1061,7 @@ const I18N = {
     banner_focus:(n,dn)=>`${n} ${dn} heute fällig oder überfällig, zum Filtern klicken`,
     banner_showing:(n,dn)=>`${n} fällige ${dn} werden gezeigt, klicken für alle Unternehmen`,
     add_all:(n,target)=>`${n} zu ${target} hinzufügen`,
+    cl_target:'die Anrufliste',
     add_all_empty:(target)=>`Alle zu ${target} hinzufügen`,
     count_biz:(n)=>`${n} ${n===1?'Betrieb':'Betriebe'}`,
     a_empty:'Ist bereits leer.',
@@ -1077,6 +1089,7 @@ const I18N = {
     f_found_enriching:(n,i,k)=>`${n} Betriebe gefunden. Fehlende Adressen werden im Hintergrund ergänzt, ${i} von ${k} ...`,
     f_none:'Keine Treffer. Größere Stadt, andere Branche oder größeren Umkreis probieren.',
     f_error:(m)=>'Fehler: ' + m,
+    addn_lbl:'Höchstens', addn_all:'alle',
     add_one:(target)=>`Zu ${target} hinzufügen`, undo:'Rückgängig', undo_done:'Rückgängig gemacht.', undo_more:(n)=>`Noch ${n} Schritt${n===1?'':'e'} rückgängig machbar.`, undo_removed:(name)=>`"${name}" aus den Ergebnissen entfernt.`, undo_added:(n,target)=>`${n} zu ${target} hinzugefügt.`, undo_added_one:(name,target)=>`"${name}" zu ${target} hinzugefügt.`,
     f_added:(n,target,skipped)=>`${n} zu ${target} hinzugefügt${skipped?`, ${skipped} bereits in der Liste übersprungen`:''}.`,
     f_added_mails:(n)=>` ${n} E-Mail-Adresse${n===1?'':'n'} aus der Website vermutet.`,
@@ -2003,6 +2016,9 @@ const PHONE_TXT = {
 ================================================================== */
 const EMBED = new URLSearchParams(location.search).has('embed');
 if (EMBED) document.documentElement.classList.add('embed');
+// ?embed=finder: nur die Suche (Fenster "Unternehmen finden" im HQ); Liste und Anrufmodus zeigt das HQ selbst
+const FINDER = new URLSearchParams(location.search).get('embed') === 'finder';
+if (FINDER) document.documentElement.classList.add('finder');
 function normPhone(p) { return String(p || '').replace(/[^\d]/g, '').replace(/^0049/, '0').replace(/^49/, '0'); }
 window.hqAddLead = function (o) {
   if (!o || !o.name) return 'invalid';
@@ -2127,6 +2143,7 @@ function renderBackupBar(failed) {
    KEYBOARD SHORTCUTS (ignored while typing in a field)
 ================================================================== */
 document.addEventListener('keydown', e => {
+  if (typeof FINDER !== 'undefined' && FINDER && e.key !== 'Escape') return;
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
   if (e.key === 'Escape') {
     if (typing) { e.target.blur(); return; }
@@ -4566,8 +4583,11 @@ function renderStaging(){
   const visible = visibleStaging();
   const fresh = visible.filter(r => !keys.isIn(r)).length;
   count.textContent = visible.length === finderResults.length ? t('count_biz', finderResults.length) : t('count_shown', visible.length, finderResults.length);
-  document.getElementById('f-addall').textContent = t('add_all', fresh, terms().uncontacted);
+  const addN = getAddN();
+  document.getElementById('f-addall').textContent = t('add_all', addN ? Math.min(addN, fresh) : fresh, FINDER ? t('cl_target') : terms().uncontacted);
   document.getElementById('f-addall').disabled = !fresh;
+  const an = document.getElementById('f-addn'); if (an) { an.value = String(addN); an.options[3].textContent = t('addn_all'); }
+  const al = document.getElementById('f-addn-lbl'); if (al) al.textContent = t('addn_lbl');
   document.getElementById('staging-table').classList.toggle('has-kind', country === 'au' || country === 'nz' || country === 'ph');
   body.innerHTML = visible.map(r => {
     const dup = keys.isIn(r);
@@ -4664,6 +4684,7 @@ function takeOver(rows){
       emailGuess: !!guess,
       address: r.address || '',
       cc: country, region: (document.getElementById('f-state') || {}).value || '',
+      niche: ((document.getElementById('f-niche') || {}).value || '').trim(),
       site: kind === 'none' ? 'none' : kind === 'social' ? 'bad' : (r.wc && r.wc.hard) ? 'bad' : 'unknown',
       ...(r.wc ? { wc: r.wc } : {}),
       status: 'pending',
@@ -4682,8 +4703,16 @@ function takeOver(rows){
   return { added: toAdd.length, skipped, guessed, step: { rows: taken, leadIds: toAdd.map(l => l.id) } };
 }
 // Adds the rows the filters show; the rest stays in the results for another pass.
+// Wie viele Treffer "Hinzufuegen" hoechstens uebernimmt (0 = alle sichtbaren). Fuer Anruflisten reichen meist 25 bis 50.
+const ADDN_KEY = 'call-tracker-addn';
+function getAddN(){ const v = localStorage.getItem(ADDN_KEY); return v === null ? 50 : Math.max(0, parseInt(v, 10) || 0); }
+function setAddN(v){ localStorage.setItem(ADDN_KEY, String(Math.max(0, parseInt(v, 10) || 0))); renderStaging(); }
 function addAllStaged(){
-  const visible = visibleStaging();
+  const all = visibleStaging();
+  if (!all.length) return;
+  const n = getAddN(), keys = listKeys();
+  // Nur die ersten n neuen Treffer in Anzeigereihenfolge (Filter gelten); was schon in der Liste steht, zaehlt nicht mit
+  const visible = n ? all.filter(r => !keys.isIn(r)).slice(0, n) : all;
   if (!visible.length) return;
   searchGen++;
   const res = takeOver(visible);
