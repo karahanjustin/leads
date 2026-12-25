@@ -1823,7 +1823,7 @@ function myPhoneKind() {
   return d === 'ipad' || d === 'mac' || d === 'iphone' ? 'iphone' : 'android';
 }
 // 'direct' (tool runs on the phone), 'tel' (hand-off link) or 'qr'.
-// Computer-Telefon (easybell): Programm am Mac/PC, das tel:-Links annimmt (z. B. Telephone). Nur waehlbar, nie Vorgabe.
+// Computer-Telefon (easybell): Programm am Mac/PC, das tel:-Links annimmt (bei Justin WM Telefon). Nur waehlbar, nie Vorgabe.
 const isComputer = () => devKind() === 'mac' || devKind() === 'pc';
 const useSip = () => phoneCfg().kind === 'sip' && isComputer();
 function dialRoute() {
@@ -1988,8 +1988,8 @@ function phSet(field, value) {
 function phTest() {
   const c = phoneCfg();
   const out = document.getElementById('ph-test');
+  if (useSip()) { out.innerHTML = `<div class="ph-test-qr"><div>${pt('test_sip')}</div></div>`; location.href = 'tel:'; return; }
   if (!c.number) { out.innerHTML = `<div class="ph-warn">${pt('test_need')}</div>`; return; }
-  if (useSip()) { out.innerHTML = `<div class="ph-test-qr"><div>${pt('test_sip')}</div></div>`; location.href = telUri(c.number); return; }
   if (dialRoute() === 'qr') out.innerHTML = `<div class="ph-test-qr">${qrSvg(telUri(c.number), 180)}<div>${pt('test_qr')}</div></div>`;
   else { out.innerHTML = `<div class="ph-test-qr"><div>${pt('test_tel')}</div></div>`; location.href = telUri(c.number); }
 }
@@ -2087,12 +2087,12 @@ const PHONE_TXT = {
     test_qr: 'Mit dem Handy scannen. Öffnet sich die Telefon-App mit deiner Nummer, klappt alles. Nicht auf Anrufen tippen.',
     test_tel: 'Fragt das Gerät jetzt, ob über das iPhone angerufen werden soll, klappt alles. Einfach abbrechen.',
     guide_title: 'Einrichtung in 4 Schritten', guide_android: 'Android-Tablet + Handy',
-    sip: 'Computer-Telefon (easybell)', btn_sip: 'Computer-Telefon', via_sip: 'Der Anruf läuft über das Telefonprogramm am Computer (easybell).',
-    route_sip: 'Nummer anklicken, das Telefonprogramm am Computer wählt über easybell. Die Nummer geht immer international (+49 ...) raus.',
-    test_hint_sip: 'Ruft über das Telefonprogramm deine eigene Handynummer an, keine fremde Nummer.',
-    test_sip: 'Jetzt sollte sich das Telefonprogramm (z. B. Telephone) öffnen und deine eigene Handynummer anrufen. Auflegen genügt. Öffnet sich stattdessen FaceTime oder gar nichts, ist das Programm noch nicht als Standard für Telefonlinks eingestellt: FaceTime öffnen, Einstellungen, „Standard für Anrufe“ auf das Telefonprogramm stellen.',
+    sip: 'Computer-Telefon (easybell)', btn_sip: 'Computer-Telefon', via_sip: 'Der Anruf läuft über WM Telefon am Computer (easybell).',
+    route_sip: 'Nummer anklicken, WM Telefon am Computer wählt sofort über easybell. Die Nummer geht immer international (+49 ...) raus.',
+    test_hint_sip: 'Öffnet nur WM Telefon, es wird niemand angerufen.',
+    test_sip: 'Jetzt sollte WM Telefon nach vorn kommen, ohne zu wählen. Öffnet sich stattdessen FaceTime oder gar nichts, ist WM Telefon noch nicht als Standard für Telefonlinks eingestellt: FaceTime öffnen, Einstellungen, „Standard für Anrufe“ auf WM Telefon stellen.',
     sip_guide_title: 'Computer-Telefon einrichten',
-    sip_steps: ['Telefonprogramm installieren (z. B. Telephone) und mit den easybell-Zugangsdaten des Endgeräts anmelden. Die Zugangsdaten gehören nur ins Programm, nie in dieses Tool.', 'Das Programm als Standard für Telefonlinks festlegen (FaceTime, Einstellungen, „Standard für Anrufe“).', 'Oben deine eigene Handynummer eintragen und „Jetzt testen“ klicken. Der Test wählt nur deine eigene Nummer.', 'Eingehende Anrufe klingeln weiter am Handy, nicht am Computer.'],
+    sip_steps: ['WM Telefon (oder ein anderes Telefonprogramm) mit den easybell-Zugangsdaten des Endgeräts anmelden. Die Zugangsdaten gehören nur ins Programm, nie in dieses Tool.', 'Das Programm als Standard für Telefonlinks festlegen (FaceTime, Einstellungen, „Standard für Anrufe“).', '„Jetzt testen“ klicken: WM Telefon kommt nach vorn, gewählt wird nichts.', 'Nummer anklicken wählt sofort. WM Telefon fragt selbst nach bei Sondernummern, unbekannten Preisen und gesperrten Nummern und zeigt Preis und Dauer.', 'Eingehende Anrufe klingeln weiter am Handy, nicht am Computer.'],
     via_iphone: 'Der Anruf läuft über dein iPhone.', via_link: 'Der Anruf läuft über dein gekoppeltes Handy.', show_qr: 'QR-Code zeigen',
     qr_how: 'Mit der Handykamera scannen, Hinweis antippen, dann auf den grünen Hörer.', dial_here: 'Doch auf diesem Gerät wählen',
     cm_setup: 'Telefon noch nicht eingerichtet.', cm_setup_btn: 'Jetzt einrichten',
@@ -2116,12 +2116,12 @@ const PHONE_TXT = {
     test_qr: 'Scan with your phone. If the phone app opens with your number, it works. Do not tap call.',
     test_tel: 'If the device now offers to call via the iPhone, it works. Just cancel.',
     guide_title: 'Setup in 4 steps', guide_android: 'Android tablet + phone',
-    sip: 'Computer phone (easybell)', btn_sip: 'Computer phone', via_sip: 'The call runs through the phone app on this computer (easybell).',
-    route_sip: 'Click the number, the phone app on this computer dials through easybell. Numbers always go out in international form (+49 ...).',
-    test_hint_sip: 'Calls your own mobile number through the phone app, never another number.',
-    test_sip: 'The phone app (e.g. Telephone) should now open and call your own mobile number. Just hang up. If FaceTime or nothing opens, the app is not yet the default for phone links: open FaceTime, Settings, set "Default for calls" to the phone app.',
+    sip: 'Computer phone (easybell)', btn_sip: 'Computer phone', via_sip: 'The call runs through WM Telefon on this computer (easybell).',
+    route_sip: 'Click the number, WM Telefon on this computer dials at once through easybell. Numbers always go out in international form (+49 ...).',
+    test_hint_sip: 'Only brings WM Telefon to the front, nobody is called.',
+    test_sip: 'WM Telefon should now come to the front without dialling. If FaceTime or nothing opens, it is not yet the default for phone links: open FaceTime, Settings, set "Default for calls" to WM Telefon.',
     sip_guide_title: 'Set up the computer phone',
-    sip_steps: ['Install a phone app (e.g. Telephone) and sign in with the easybell device credentials. Credentials belong only in that app, never in this tool.', 'Make the app the default for phone links (FaceTime, Settings, "Default for calls").', 'Enter your own mobile number above and click "Test now". The test only dials your own number.', 'Incoming calls still ring on your mobile, not on the computer.'],
+    sip_steps: ['Sign in to WM Telefon (or another phone app) with the easybell device credentials. Credentials belong only in that app, never in this tool.', 'Make the app the default for phone links (FaceTime, Settings, "Default for calls").', 'Click "Test now": WM Telefon comes to the front, nothing is dialled.', 'Clicking a number dials at once. WM Telefon asks first for premium numbers, unknown prices and blocked numbers and shows price and duration.', 'Incoming calls still ring on your mobile, not on the computer.'],
     via_iphone: 'The call runs through your iPhone.', via_link: 'The call runs through your paired phone.', show_qr: 'Show QR code',
     qr_how: 'Scan with the phone camera, tap the hint, then the green handset.', dial_here: 'Dial on this device instead',
     cm_setup: 'Phone not set up yet.', cm_setup_btn: 'Set up now',
