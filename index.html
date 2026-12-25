@@ -1233,9 +1233,10 @@ function dncWhy(h) {
       `Blocked to be safe: the last 9 digits match the blocked number +${h.x.k} ("${h.x.n || 'no name'}", since ${h.x.d}).`);
 }
 
-/* easybell-Preise pro Minute laut Preisliste, Stand 25.12.2026. Nur hier pflegen. */
+/* easybell-Preise pro Minute laut Preisliste, Stand 25.12.2026, mit MwSt. Nur hier pflegen. */
 const EASYBELL_STAND = '25.12.2026';
-const EASYBELL_CT = { de: [0.98, 9.8], nanp: [2.44, 2.44], eu: [2.44, 14.21], gb: [2.44, 8.32] };
+// brutto mit 19 % MwSt. (Kleinunternehmer, keine Vorsteuer); netto laut Liste: de 0,98/9,8, nanp 2,44, eu 2,44/14,21, gb 2,44/8,32
+const EASYBELL_CT = { de: [1.2, 11.7], nanp: [2.9, 2.9], eu: [2.9, 16.9], gb: [2.9, 9.9] };
 const EU_DIAL = ['43', '32', '359', '385', '357', '420', '45', '372', '358', '33', '30', '36', '353', '39', '371', '370', '352', '356', '31', '48', '351', '40', '421', '386', '34', '46', '41'];
 const ebCt = (v) => v.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' ct/Min';
 function easybellPrice(raw, cc) {
@@ -1936,7 +1937,7 @@ function cmDialHtml(l) {
   const big = `<a class="cm-contact" href="${href}">${ICON.phone}${num}${phoneTag(l.phone)}</a>`;
   if (route === 'direct') return big;
   if (route === 'tel') {
-    if (useSip()) return `${big}<div class="cm-dial-note">${pt('via_sip')} <span class="eb-price">easybell: ${escapeHtml(easybellPrice(l.phone, l.cc || 'de'))}</span></div>`;
+    if (useSip()) return `${big}<div class="cm-dial-note">${pt('via_sip')} <span class="eb-price" title="easybell-Preis pro Minute mit MwSt., Stand ${EASYBELL_STAND}">easybell: ${escapeHtml(easybellPrice(l.phone, l.cc || 'de'))}</span></div>`;
     return `${big}<div class="cm-dial-note">${pt(myPhoneKind() === 'iphone' ? 'via_iphone' : 'via_link')} <button class="link" onclick="showDialQR('${escapeHtml(String(l.phone).replace(/'/g, ''))}')">${pt('show_qr')}</button></div>`;
   }
   return `<div class="cm-qr">
