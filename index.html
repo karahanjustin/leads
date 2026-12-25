@@ -518,6 +518,9 @@
   html.finder #lead-list, html.finder #empty-state, html.finder #footer-text, html.finder .container > section.panel:not(#finder),
   html.finder #finder .head-actions > button:last-child { display: none !important; }
   html.finder #finder { display: block !important; margin-top: 0; }
+  .eb-price { color: var(--muted, #6b7280); font-size: 12px; margin-left: 6px; white-space: nowrap; }
+  .ph-sip { margin: 6px 0 0 18px; line-height: 1.5; }
+  .ph-sip li { margin-bottom: 6px; }
   html.finder .container { padding-top: 14px; }
   .addn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
   .addn select { width: auto; min-height: 34px; padding: 4px 8px; }
@@ -1159,6 +1162,99 @@ const CALL_KEY = 'call-tracker-leads-v1';
 const EMAIL_KEY = 'call-tracker-emails-v1';
 let mode = (localStorage.getItem('call-tracker-mode') === 'email') ? 'email' : 'call';
 function storageKey() { return mode === 'email' ? EMAIL_KEY : CALL_KEY; }
+const DT = (de, en) => (typeof lang !== 'undefined' && lang === 'de') ? de : en;
+/* ==================================================================
+   Nummernschluessel, Sperrliste "Nicht mehr anrufen" und easybell-Preise.
+   Gleicher Code im Lead-Tool (call-tracker-web) und im Online-HQ, gleiche Speicherstelle im Browser.
+   ================================================================== */
+// Landesvorwahl je Land, fuer Nummern ohne +/00 (0521... gilt in Deutschland als +49 521...)
+const CC_DIAL = { de: '49', at: '43', ch: '41', gb: '44', uk: '44', au: '61', nz: '64', ph: '63', us: '1', ca: '1', nl: '31', be: '32', fr: '33',
+  it: '39', es: '34', dk: '45', se: '46', no: '47', pl: '48', pt: '351', ie: '353', lu: '352', fi: '358', cz: '420', sk: '421', hu: '36',
+  ro: '40', bg: '359', gr: '30', hr: '385', si: '386', ee: '372', lv: '371', lt: '370', mt: '356', cy: '357' };
+// Einheitlicher Schluessel: nur Ziffern, international ohne + (0521 178979, +49 521 178979 und 0049 521 178979 ergeben 49521178979)
+function phoneKey(raw, cc) {
+  const s = String(raw == null ? '' : raw).split(';')[0].trim();
+  if (!s || s === '???') return '';
+  let d = s.replace(/\D/g, '');
+  if (!d) return '';
+  if (s.startsWith('+')) return d;
+  if (d.startsWith('00')) return d.slice(2);
+  const c = CC_DIAL[String(cc || 'de').toLowerCase()] || '49';
+  if (c === '1') return d.length === 10 ? '1' + d : d;
+  if (d.startsWith('0')) return c + d.slice(1);
+  if (d.startsWith(c) && d.length >= c.length + 8) return d;   // schon mit Landesvorwahl, nur ohne +
+  return c + d;
+}
+const e164 = (raw, cc) => { const k = phoneKey(raw, cc); return k ? '+' + k : ''; };
+
+const DNC_KEY = 'call-tracker-dnc-v1';
+const dncToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+function dncList() {
+  try { const a = JSON.parse(localStorage.getItem(DNC_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && typeof x.k === 'string' && x.k.length >= 7) : []; }
+  catch (_) { return []; }
+}
+function dncSave(a) { try { localStorage.setItem(DNC_KEY, JSON.stringify(a)); return true; } catch (_) { return false; } }
+// Zusammenfuehren, nie verkleinern. Je Eintrag nur Name, Nummernschluessel und Datum des Widerspruchs.
+function dncMerge(add) {
+  const a = dncList(), have = new Set(a.map(x => x.k));
+  let n = 0;
+  for (const x of add || []) {
+    const k = x && String(x.k || '').replace(/\D/g, '').slice(0, 20);
+    if (!k || k.length < 7 || have.has(k)) continue;
+    a.push({ n: String(x.n || '').slice(0, 200), k, d: /^\d{4}-\d{2}-\d{2}$/.test(x.d || '') ? x.d : dncToday() });
+    have.add(k); n++;
+  }
+  if (n) dncSave(a);
+  return n;
+}
+let DNC_IDX = null, DNC_IDX_SRC = '';
+function dncIndex() {
+  let raw = '';
+  try { raw = localStorage.getItem(DNC_KEY) || ''; } catch (_) {}
+  if (DNC_IDX && raw === DNC_IDX_SRC) return DNC_IDX;
+  const full = new Map(), l9 = new Map();
+  for (const x of dncList()) { full.set(x.k, x); if (x.k.length >= 9 && !l9.has(x.k.slice(-9))) l9.set(x.k.slice(-9), x); }
+  DNC_IDX = { full, l9, n: full.size }; DNC_IDX_SRC = raw;
+  return DNC_IDX;
+}
+// Treffer: gleiche Nummer, oder im Zweifel gleiche letzte 9 Ziffern (dann mit Grund, z. B. Nummer ohne Landesvorwahl)
+function dncHit(raw, cc) {
+  const ix = dncIndex(); if (!ix.n) return null;
+  const k = phoneKey(raw, cc); if (k.length < 7) return null;
+  const x = ix.full.get(k); if (x) return { x, why: 'same' };
+  const y = k.length >= 9 ? ix.l9.get(k.slice(-9)) : null;
+  return y ? { x: y, why: 'last9' } : null;
+}
+function dncWhy(h) {
+  if (!h) return '';
+  return h.why === 'same'
+    ? DT(`Gesperrt seit ${h.x.d}: „${h.x.n || 'ohne Name'}“ will nicht mehr angerufen werden.`, `Do not call since ${h.x.d}: "${h.x.n || 'no name'}" asked not to be called.`)
+    : DT(`Im Zweifel gesperrt: die letzten 9 Ziffern gleichen der gesperrten Nummer +${h.x.k} („${h.x.n || 'ohne Name'}“, seit ${h.x.d}).`,
+      `Blocked to be safe: the last 9 digits match the blocked number +${h.x.k} ("${h.x.n || 'no name'}", since ${h.x.d}).`);
+}
+
+/* easybell-Preise pro Minute laut Preisliste, Stand 25.12.2026. Nur hier pflegen. */
+const EASYBELL_STAND = '25.12.2026';
+const EASYBELL_CT = { de: [0.98, 9.8], nanp: [2.44, 2.44], eu: [2.44, 14.21], gb: [2.44, 8.32] };
+const EU_DIAL = ['43', '32', '359', '385', '357', '420', '45', '372', '358', '33', '30', '36', '353', '39', '371', '370', '352', '356', '31', '48', '351', '40', '421', '386', '34', '46', '41'];
+const ebCt = (v) => v.toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' ct/Min';
+function easybellPrice(raw, cc) {
+  const k = phoneKey(raw, cc); if (k.length < 7) return '';
+  if (k.startsWith('49')) return /^491[5-7]/.test(k) ? `${ebCt(EASYBELL_CT.de[1])} (Handy DE)` : `${ebCt(EASYBELL_CT.de[0])} (Festnetz DE)`;
+  if (k.startsWith('1')) return `${ebCt(EASYBELL_CT.nanp[0])} (USA/Kanada)`;
+  if (k.startsWith('44')) return /^447/.test(k) ? `${ebCt(EASYBELL_CT.gb[1])} (Handy UK)` : `${ebCt(EASYBELL_CT.gb[0])} (Festnetz UK)`;
+  if (k.startsWith('41') && /^417[5-9]/.test(k)) return `${ebCt(EASYBELL_CT.eu[1])} (Handy CH)`;
+  const eu = EU_DIAL.find(c => k.startsWith(c));
+  if (eu) return `Festnetz ${ebCt(EASYBELL_CT.eu[0])}, Handy ${ebCt(EASYBELL_CT.eu[1])} (EU/CH)`;
+  return 'Preis bei easybell prüfen';
+}
+// Gesperrte Betriebe fliegen bei jedem Laden und Speichern aus der Anrufliste (auch nach Import oder Listenersatz)
+function dropBlocked(arr) {
+  if (!dncIndex().n) return 0;
+  const before = arr.length;
+  for (let i = arr.length - 1; i >= 0; i--) if (arr[i] && dncHit(arr[i].phone, arr[i].cc || 'de')) arr.splice(i, 1);
+  return before - arr.length;
+}
 
 const STATUS_LABELS = {
   en: {
@@ -1191,12 +1287,14 @@ function loadLeads() {
     const raw = localStorage.getItem(storageKey());
     leads = raw ? JSON.parse(raw) : [];
     leads = leads.map(l => ({ website: '', email: '', address: '', callback: '', touched: '', emailGuess: false, ...l }));
-    if (fixPortalRows(leads)) localStorage.setItem(storageKey(), JSON.stringify(leads));
+    const nb = mode === 'call' ? dropBlocked(leads) : 0;
+    if (fixPortalRows(leads) || nb) localStorage.setItem(storageKey(), JSON.stringify(leads));
   } catch (e) { leads = []; }
   render();
 }
 
 function persist() {
+  if (mode === 'call') dropBlocked(leads);
   localStorage.setItem(storageKey(), JSON.stringify(leads));
   scheduleBackup();
   renderBackupBar();
@@ -1345,6 +1443,7 @@ function importData(event) {
   reader.onload = (e) => {
     try {
       const imported = JSON.parse(e.target.result);
+      if (imported && !Array.isArray(imported) && Array.isArray(imported.dnc)) dncMerge(imported.dnc);
       if (imported && !Array.isArray(imported) && Array.isArray(imported.call) && Array.isArray(imported.email)) {
         // A backup file holds both lists.
         if (!confirm(t('bk_confirm_both', imported.call.length, imported.email.length))) return;
@@ -1718,19 +1817,24 @@ function devKind() {
 }
 function myPhoneKind() {
   const c = phoneCfg();
+  if (c.kind === 'sip' && !isComputer()) return devKind() === 'aphone' || devKind() === 'atablet' ? 'android' : 'iphone';
   if (c.kind) return c.kind;
   const d = devKind();
   return d === 'ipad' || d === 'mac' || d === 'iphone' ? 'iphone' : 'android';
 }
 // 'direct' (tool runs on the phone), 'tel' (hand-off link) or 'qr'.
+// Computer-Telefon (easybell): Programm am Mac/PC, das tel:-Links annimmt (z. B. Telephone). Nur waehlbar, nie Vorgabe.
+const isComputer = () => devKind() === 'mac' || devKind() === 'pc';
+const useSip = () => phoneCfg().kind === 'sip' && isComputer();
 function dialRoute() {
   const d = devKind();
   if (d === 'iphone' || d === 'aphone') return 'direct';
   const c = phoneCfg();
+  if (useSip()) return 'tel';
   if (c.route === 'tel' || c.route === 'qr') return c.route;
   return (d === 'ipad' || d === 'mac') && myPhoneKind() === 'iphone' ? 'tel' : 'qr';
 }
-function telUri(p) { return 'tel:' + String(p || '').replace(/[^\d+]/g, ''); }
+function telUri(p, cc) { return 'tel:' + (useSip() ? (e164(p, cc || 'de') || String(p || '').replace(/[^\d+]/g, '')) : String(p || '').replace(/[^\d+]/g, '')); }
 function pt(key) { return (PHONE_TXT[lang] || PHONE_TXT.en)[key]; }
 
 /* Minimal QR encoder: byte mode, error correction M, versions 1 to 6
@@ -1832,6 +1936,7 @@ function cmDialHtml(l) {
   const big = `<a class="cm-contact" href="${href}">${ICON.phone}${num}${phoneTag(l.phone)}</a>`;
   if (route === 'direct') return big;
   if (route === 'tel') {
+    if (useSip()) return `${big}<div class="cm-dial-note">${pt('via_sip')} <span class="eb-price">easybell: ${escapeHtml(easybellPrice(l.phone, l.cc || 'de'))}</span></div>`;
     return `${big}<div class="cm-dial-note">${pt(myPhoneKind() === 'iphone' ? 'via_iphone' : 'via_link')} <button class="link" onclick="showDialQR('${escapeHtml(String(l.phone).replace(/'/g, ''))}')">${pt('show_qr')}</button></div>`;
   }
   return `<div class="cm-qr">
@@ -1861,7 +1966,7 @@ function renderPhoneBtn() {
   if (!b) return;
   const c = phoneCfg();
   const set = c.kind || c.number;
-  b.innerHTML = ICON.phone + '<span>' + escapeHtml(set ? pt(myPhoneKind() === 'iphone' ? 'btn_iphone' : 'btn_android') : pt('btn_setup')) + '</span>';
+  b.innerHTML = ICON.phone + '<span>' + escapeHtml(set ? pt(useSip() ? 'btn_sip' : myPhoneKind() === 'iphone' ? 'btn_iphone' : 'btn_android') : pt('btn_setup')) + '</span>';
   b.classList.toggle('unset', !set);
   b.title = set ? pt('btn_title_set') + (c.number ? ' ' + c.number : '') : pt('btn_title');
 }
@@ -1884,6 +1989,7 @@ function phTest() {
   const c = phoneCfg();
   const out = document.getElementById('ph-test');
   if (!c.number) { out.innerHTML = `<div class="ph-warn">${pt('test_need')}</div>`; return; }
+  if (useSip()) { out.innerHTML = `<div class="ph-test-qr"><div>${pt('test_sip')}</div></div>`; location.href = telUri(c.number); return; }
   if (dialRoute() === 'qr') out.innerHTML = `<div class="ph-test-qr">${qrSvg(telUri(c.number), 180)}<div>${pt('test_qr')}</div></div>`;
   else { out.innerHTML = `<div class="ph-test-qr"><div>${pt('test_tel')}</div></div>`; location.href = telUri(c.number); }
 }
@@ -1891,14 +1997,14 @@ function renderPhoneSetup() {
   const c = phoneCfg(), d = devKind(), kind = myPhoneKind(), route = dialRoute();
   const guide = phGuide || (route === 'tel' || (route === 'direct' && d === 'iphone') ? 'apple' : 'qr');
   const devName = pt('dev_' + d);
-  const routeText = route === 'direct' ? pt('route_direct') : route === 'tel' ? pt(kind === 'iphone' ? 'route_tel_apple' : 'route_tel') : pt('route_qr');
-  const opt = (field, val, label) => `<button class="seg${(field === 'kind' ? kind : (c.route || 'auto')) === val ? ' on' : ''}" onclick="phSet('${field}','${val}')">${label}</button>`;
+  const routeText = useSip() ? pt('route_sip') : route === 'direct' ? pt('route_direct') : route === 'tel' ? pt(kind === 'iphone' ? 'route_tel_apple' : 'route_tel') : pt('route_qr');
+  const opt = (field, val, label) => `<button class="seg${(field === 'kind' ? (useSip() ? 'sip' : kind) : (c.route || 'auto')) === val ? ' on' : ''}" onclick="phSet('${field}','${val}')">${label}</button>`;
   document.getElementById('ph-title').textContent = pt('title');
   document.getElementById('ph-body').innerHTML = `
     <p class="ph-intro">${pt('intro')}</p>
     <div class="ph-grid">
       <label class="ph-label">${pt('lbl_phone')}</label>
-      <div class="segs">${opt('kind', 'iphone', 'iPhone')}${opt('kind', 'android', pt('android'))}</div>
+      <div class="segs">${opt('kind', 'iphone', 'iPhone')}${opt('kind', 'android', pt('android'))}${isComputer() ? opt('kind', 'sip', pt('sip')) : ''}</div>
       <label class="ph-label" for="ph-number">${pt('lbl_number')}</label>
       <div><input id="ph-number" type="tel" inputmode="tel" autocomplete="tel" value="${escapeHtml(c.number)}" placeholder="0151 23456789" onchange="phSet('number', this.value)" />
         <div class="ph-small">${pt('number_local')}</div></div>
@@ -1906,15 +2012,15 @@ function renderPhoneSetup() {
       <div><strong>${escapeHtml(devName)}</strong></div>
       <span class="ph-label">${pt('lbl_route')}</span>
       <div><div class="ph-route">${routeText}</div>
-        ${d === 'iphone' || d === 'aphone' ? '' : `<details class="ph-adv"><summary>${pt('route_change')}</summary><div class="segs">${opt('route', 'auto', pt('route_auto'))}${opt('route', 'tel', pt('route_opt_tel'))}${opt('route', 'qr', pt('route_opt_qr'))}</div><div class="ph-small">${pt('route_change_hint')}</div></details>`}</div>
+        ${d === 'iphone' || d === 'aphone' || useSip() ? '' : `<details class="ph-adv"><summary>${pt('route_change')}</summary><div class="segs">${opt('route', 'auto', pt('route_auto'))}${opt('route', 'tel', pt('route_opt_tel'))}${opt('route', 'qr', pt('route_opt_qr'))}</div><div class="ph-small">${pt('route_change_hint')}</div></details>`}</div>
     </div>
-    <div class="ph-testrow"><button class="small" onclick="phTest()">${pt('test_btn')}</button><span class="ph-small">${pt('test_hint')}</span></div>
+    <div class="ph-testrow"><button class="small" onclick="phTest()">${pt('test_btn')}</button><span class="ph-small">${pt(useSip() ? 'test_hint_sip' : 'test_hint')}</span></div>
     <div id="ph-test"></div>
-    <div class="ph-guide-head">
+    ${useSip() ? `<div class="ph-guide-head"><h3>${pt('sip_guide_title')}</h3></div><ol class="ph-sip">${pt('sip_steps').map(x => `<li>${x}</li>`).join('')}</ol>` : `<div class="ph-guide-head">
       <h3>${pt('guide_title')}</h3>
       <div class="segs"><button class="seg${guide === 'apple' ? ' on' : ''}" onclick="phGuide='apple';renderPhoneSetup()">${AD} + iPhone</button><button class="seg${guide === 'qr' ? ' on' : ''}" onclick="phGuide='qr';renderPhoneSetup()">${pt('guide_android')}</button></div>
     </div>
-    <ol class="ph-steps">${PHONE_GUIDE[guide].map((s, i) => `<li><div class="ph-pic">${s.pic()}</div><div><strong>${(lang === 'de' ? s.de : s.en)[0]}</strong><p>${(lang === 'de' ? s.de : s.en)[1]}</p></div></li>`).join('')}</ol>`;
+    <ol class="ph-steps">${PHONE_GUIDE[guide].map((s, i) => `<li><div class="ph-pic">${s.pic()}</div><div><strong>${(lang === 'de' ? s.de : s.en)[0]}</strong><p>${(lang === 'de' ? s.de : s.en)[1]}</p></div></li>`).join('')}</ol>`}`;
 }
 
 /* Guide pictures: simple drawn devices, no photos, so they never go stale. */
@@ -1981,6 +2087,12 @@ const PHONE_TXT = {
     test_qr: 'Mit dem Handy scannen. Öffnet sich die Telefon-App mit deiner Nummer, klappt alles. Nicht auf Anrufen tippen.',
     test_tel: 'Fragt das Gerät jetzt, ob über das iPhone angerufen werden soll, klappt alles. Einfach abbrechen.',
     guide_title: 'Einrichtung in 4 Schritten', guide_android: 'Android-Tablet + Handy',
+    sip: 'Computer-Telefon (easybell)', btn_sip: 'Computer-Telefon', via_sip: 'Der Anruf läuft über das Telefonprogramm am Computer (easybell).',
+    route_sip: 'Nummer anklicken, das Telefonprogramm am Computer wählt über easybell. Die Nummer geht immer international (+49 ...) raus.',
+    test_hint_sip: 'Ruft über das Telefonprogramm deine eigene Handynummer an, keine fremde Nummer.',
+    test_sip: 'Jetzt sollte sich das Telefonprogramm (z. B. Telephone) öffnen und deine eigene Handynummer anrufen. Auflegen genügt. Öffnet sich stattdessen FaceTime oder gar nichts, ist das Programm noch nicht als Standard für Telefonlinks eingestellt: FaceTime öffnen, Einstellungen, „Standard für Anrufe“ auf das Telefonprogramm stellen.',
+    sip_guide_title: 'Computer-Telefon einrichten',
+    sip_steps: ['Telefonprogramm installieren (z. B. Telephone) und mit den easybell-Zugangsdaten des Endgeräts anmelden. Die Zugangsdaten gehören nur ins Programm, nie in dieses Tool.', 'Das Programm als Standard für Telefonlinks festlegen (FaceTime, Einstellungen, „Standard für Anrufe“).', 'Oben deine eigene Handynummer eintragen und „Jetzt testen“ klicken. Der Test wählt nur deine eigene Nummer.', 'Eingehende Anrufe klingeln weiter am Handy, nicht am Computer.'],
     via_iphone: 'Der Anruf läuft über dein iPhone.', via_link: 'Der Anruf läuft über dein gekoppeltes Handy.', show_qr: 'QR-Code zeigen',
     qr_how: 'Mit der Handykamera scannen, Hinweis antippen, dann auf den grünen Hörer.', dial_here: 'Doch auf diesem Gerät wählen',
     cm_setup: 'Telefon noch nicht eingerichtet.', cm_setup_btn: 'Jetzt einrichten',
@@ -2004,6 +2116,12 @@ const PHONE_TXT = {
     test_qr: 'Scan with your phone. If the phone app opens with your number, it works. Do not tap call.',
     test_tel: 'If the device now offers to call via the iPhone, it works. Just cancel.',
     guide_title: 'Setup in 4 steps', guide_android: 'Android tablet + phone',
+    sip: 'Computer phone (easybell)', btn_sip: 'Computer phone', via_sip: 'The call runs through the phone app on this computer (easybell).',
+    route_sip: 'Click the number, the phone app on this computer dials through easybell. Numbers always go out in international form (+49 ...).',
+    test_hint_sip: 'Calls your own mobile number through the phone app, never another number.',
+    test_sip: 'The phone app (e.g. Telephone) should now open and call your own mobile number. Just hang up. If FaceTime or nothing opens, the app is not yet the default for phone links: open FaceTime, Settings, set "Default for calls" to the phone app.',
+    sip_guide_title: 'Set up the computer phone',
+    sip_steps: ['Install a phone app (e.g. Telephone) and sign in with the easybell device credentials. Credentials belong only in that app, never in this tool.', 'Make the app the default for phone links (FaceTime, Settings, "Default for calls").', 'Enter your own mobile number above and click "Test now". The test only dials your own number.', 'Incoming calls still ring on your mobile, not on the computer.'],
     via_iphone: 'The call runs through your iPhone.', via_link: 'The call runs through your paired phone.', show_qr: 'Show QR code',
     qr_how: 'Scan with the phone camera, tap the hint, then the green handset.', dial_here: 'Dial on this device instead',
     cm_setup: 'Phone not set up yet.', cm_setup_btn: 'Set up now',
@@ -2053,7 +2171,7 @@ let bkHandle = null, bkGranted = false, bkTimer = null, bkLastWrite = '';
 function markExported() { localStorage.setItem(BK_LAST, String(Date.now())); renderBackupBar(); }
 function backupPayload() {
   const read = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
-  return { version: 1, exported: new Date().toISOString(), call: read(CALL_KEY), email: read(EMAIL_KEY) };
+  return { version: 1, exported: new Date().toISOString(), call: read(CALL_KEY), email: read(EMAIL_KEY), dnc: dncList() };
 }
 function bkDb() {
   return new Promise((res, rej) => {
@@ -3397,13 +3515,13 @@ function distM(lat1, lon1, lat2, lon2){
   const a = Math.sin(dLat/2) ** 2 + Math.cos(lat1*rad) * Math.cos(lat2*rad) * Math.sin(dLon/2) ** 2;
   return 12742000 * Math.asin(Math.sqrt(a));
 }
-const phoneKey = p => (p || '').replace(/\D/g, '').slice(-9);
+const p9Key = p => (p || '').replace(/\D/g, '').slice(-9);
 // Same business if the phone matches, or the name matches within 300 m
 // (a name match alone would merge separate branches of a chain).
 function findDuplicate(rec){
-  const pk = phoneKey(rec.phone), nk = fnorm(rec.name);
+  const pk = p9Key(rec.phone), nk = fnorm(rec.name);
   return finderResults.find(r => {
-    if (pk.length >= 7 && phoneKey(r.phone) === pk) return true;
+    if (pk.length >= 7 && p9Key(r.phone) === pk) return true;
     if (fnorm(r.name) !== nk) return false;
     return !(r.lat && rec.lat) || distM(r.lat, r.lon, rec.lat, rec.lon) < 300;
   });
@@ -4472,13 +4590,14 @@ function checkLeadWebsites(){ wcLeadsOn = true; wcStopped = false; startWebCheck
 
 // Keys that identify a business already in the list (same rule as addAllStaged).
 function listKeys(){
-  const digits = s => (s || '').replace(/\D/g, '');
+  // Gleiche Nummer in anderer Schreibweise (+49 / 0049 / 0) zaehlt als doppelt: Vergleich ueber die letzten 9 Ziffern der internationalen Form
+  const k9 = (p, cc) => { const k = phoneKey(p, cc); return k.length >= 7 ? k.slice(-9) : ''; };
   return {
-    phones: new Set(leads.map(l => digits(l.phone)).filter(p => p.length >= 7)),
+    phones: new Set(leads.map(l => k9(l.phone, l.cc || 'de')).filter(Boolean)),
     names: new Set(leads.map(l => (l.name||'').toLowerCase().trim() + '|' + (l.address||'').toLowerCase().trim())),
     isIn(r){
-      const pk = digits(r.phone), nk = (r.name||'').toLowerCase().trim() + '|' + (r.address||'').toLowerCase().trim();
-      return (pk.length >= 7 && this.phones.has(pk)) || this.names.has(nk);
+      const pk = k9(r.phone, country), nk = (r.name||'').toLowerCase().trim() + '|' + (r.address||'').toLowerCase().trim();
+      return (!!pk && this.phones.has(pk)) || this.names.has(nk) || !!dncHit(r.phone, country);
     },
   };
 }
@@ -4492,6 +4611,7 @@ function setStagingFilter(k, v){
 function visibleStaging(){
   const keys = listKeys();
   return finderResults.filter(r => {
+    if (dncHit(r.phone, country)) return false;
     const kind = siteKind(r.website);
     if (stagingFilter.site === 'none' && kind !== 'none') return false;
     if (stagingFilter.site === 'social' && kind !== 'social') return false;
@@ -4582,7 +4702,9 @@ function renderStaging(){
   const keys = listKeys();
   const visible = visibleStaging();
   const fresh = visible.filter(r => !keys.isIn(r)).length;
-  count.textContent = visible.length === finderResults.length ? t('count_biz', finderResults.length) : t('count_shown', visible.length, finderResults.length);
+  const nBlocked = dncIndex().n ? finderResults.filter(r => dncHit(r.phone, country)).length : 0;
+  count.textContent = (visible.length === finderResults.length ? t('count_biz', finderResults.length) : t('count_shown', visible.length, finderResults.length))
+    + (nBlocked ? DT(` · ${nBlocked} gesperrt (nicht mehr anrufen), ausgeblendet`, ` · ${nBlocked} on the do-not-call list, hidden`) : '');
   const addN = getAddN();
   document.getElementById('f-addall').textContent = t('add_all', addN ? Math.min(addN, fresh) : fresh, FINDER ? t('cl_target') : terms().uncontacted);
   document.getElementById('f-addall').disabled = !fresh;
@@ -4669,8 +4791,8 @@ function takeOver(rows){
     const idx = finderResults.indexOf(r);
     if (idx >= 0) taken.push([idx, r]);
     if (keys.isIn(r)){ skipped++; continue; }
-    const pk = digits(r.phone);
-    if (pk.length >= 7) keys.phones.add(pk);
+    const pk = phoneKey(r.phone, country);
+    if (pk.length >= 7) keys.phones.add(pk.slice(-9));
     keys.names.add((r.name||'').toLowerCase().trim() + '|' + (r.address||'').toLowerCase().trim());
     const kind = siteKind(r.website);
     const guess = (r.email || (r.wc && r.wc.st === 'down')) ? '' : guessEmail(r.website);
